@@ -22,6 +22,7 @@ import {
   TRANSCRIPT_STORE,
   type CallCredential,
   type LlmCache,
+  type ModelCallOrigin,
   type ModelCaller,
   type ModelStream,
   type ModelUsage,
@@ -33,7 +34,7 @@ import { RunSignals } from '../run-signals.js';
 import { STREAM_LOG, type LoggedChunk, type StreamLog } from '../stream-log.js';
 import { USAGE_LEDGER, recordModelCall, type UsageLedger } from '../usage.js';
 
-/** A provider that says nothing for this long is treated as gone. */
+/** A provider that says nothing for this long is treated as gone. A stream may name a limit of its own. */
 const IDLE_TIMEOUT_MS = 90_000;
 /** How often the message being built is flushed as a crash floor. */
 const SNAPSHOT_EVERY_MS = 2_000;
@@ -109,6 +110,11 @@ export async function prepareCall(
   const prepared = { model, credential: await models.credential(run.tenantId, model, { runId: run.id, rootRunId: run.rootRunId }) };
   scratch?.set(key, prepared);
   return prepared;
+}
+
+/** The step a model call is made for, as the call is told it. */
+export function originOf(run: Pick<Run, 'id' | 'rootRunId'>, frame: Pick<Frame, 'id' | 'key'>): ModelCallOrigin {
+  return { runId: run.id, rootRunId: run.rootRunId, frameId: frame.id, frameKey: frame.key };
 }
 
 export function modelCallClaims(
@@ -251,6 +257,7 @@ export class LlmExecutor implements StepExecutor {
 
     let chunks: AsyncIterable<UIMessageChunk>;
     let finishing: Promise<StreamEnd<Awaited<ModelStream['finish']>>>;
+    let idleTimeoutMs = IDLE_TIMEOUT_MS;
     // What streamed, kept to be cached once the turn is known to be good.
     const recorded: UIMessageChunk[] = [];
     if (hit) {
@@ -272,12 +279,14 @@ export class LlmExecutor implements StepExecutor {
         tools,
         settings: input.settings,
         outputSchema,
+        origin: originOf(run, frame),
         signal: context.signal,
       });
       // `finish` rejects when the stream does; settling it up front keeps
       // that rejection from being reported as unhandled while `consume` is
       // the one that surfaces it.
       finishing = streamEnd(stream.finish);
+      idleTimeoutMs = stream.idleTimeoutMs ?? IDLE_TIMEOUT_MS;
       chunks = key ? tee(stream.chunks, recorded) : stream.chunks;
     }
 
@@ -288,6 +297,7 @@ export class LlmExecutor implements StepExecutor {
       conversationId: input.conversationId ?? null,
       tenantId: run.tenantId,
       hidden: input.hidden === true,
+      idleTimeoutMs,
       signal: context.signal,
       heartbeat: context.heartbeat,
     });
@@ -497,6 +507,8 @@ export class LlmExecutor implements StepExecutor {
       conversationId: string | null;
       tenantId: string;
       hidden: boolean;
+      /** A stream that says nothing for this long is treated as gone. */
+      idleTimeoutMs: number;
       signal: AbortSignal;
       heartbeat: () => Promise<void>;
     },
@@ -512,8 +524,8 @@ export class LlmExecutor implements StepExecutor {
       if (idleTimer) clearTimeout(idleTimer);
       idleTimer = setTimeout(() => {
         stalled = true;
-        controller.error(HarnessError.retryable(ErrorKinds.StreamStalled, `The provider sent nothing for ${IDLE_TIMEOUT_MS / 1000}s.`));
-      }, IDLE_TIMEOUT_MS);
+        controller.error(HarnessError.retryable(ErrorKinds.StreamStalled, `The provider sent nothing for ${options.idleTimeoutMs / 1000}s.`));
+      }, options.idleTimeoutMs);
     };
 
     const logged: LoggedChunk[] = [];

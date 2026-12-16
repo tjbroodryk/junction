@@ -82,7 +82,7 @@ describe('the deployment config', () => {
     });
     expect(parsed.problems.map((problem) => [problem.path, problem.message])).toEqual([
       ['/platform/offeredModels/2', '"llama-9000" is not a supported model'],
-      ['/platform/deployments/bad', 'provider: claude-sonnet-5 runs on anthropic or bedrock'],
+      ['/platform/deployments/bad', 'provider: claude-sonnet-5 runs on anthropic or bedrock or caller'],
       // A tenant deploys only what this install offers.
       ['/tenants/0/deployments/mine/model', 'gemini-3-pro is not one of platform.offeredModels'],
       ['/platform/aliases/gpt-5-eu', '"gpt-5-eu" is also a platform model deployment; it cannot be both'],

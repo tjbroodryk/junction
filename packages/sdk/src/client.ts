@@ -9,6 +9,8 @@ import type {
   CancelConversationResult,
   LeaseToolCallsBody,
   LeaseToolCallsResult,
+  ModelCallChunksBody,
+  ModelCallChunksResult,
   RenewToolCallResult,
   ResolveInterruptResult,
   ToolWorkBatch,
@@ -41,6 +43,7 @@ import { TENANT_HEADER } from '@junction/shared/v1';
 import type { UIMessageChunk } from 'ai';
 import type { AgentSpec } from './agent.js';
 import { JunctionAgent } from './ai-sdk.js';
+import { answerModelCall, type CallerModels } from './model-calls.js';
 import { ToolError, handlersOf, type ToolHandler, type ToolSpec } from './tools.js';
 import type { WorkflowSpec } from './workflow.js';
 import { lambdaHandler, servePull, type LambdaHandlerOptions, type PullWorkerOptions, type ToolWorker, type WorkerClient } from './workers.js';
@@ -88,6 +91,8 @@ export interface StartOptions {
 export interface FollowOptions {
   /** Resolves tool calls with these tools' handlers. Others are left for whoever else resolves them. */
   tools?: readonly ToolSpec<unknown, unknown>[];
+  /** Answers `model_call`s for these models with this process's own. Others are left for whoever else answers them. */
+  models?: CallerModels;
   signal?: AbortSignal;
   /** Every event, as `runs.attach` yields it, for progress or a UI. */
   onEvent?: (event: RunEvent) => void;
@@ -224,9 +229,9 @@ export class TenantClient {
     },
     /** Starts the workflow and waits for it, resolving its tool calls with the handlers of the tools it uses. */
     run: async <I, O>(spec: WorkflowSpec<I, O>, options: { input: I } & StartOptions & Omit<FollowOptions, 'tools'>): Promise<RunResult<O>> => {
-      const { signal, onEvent, ...start } = options;
+      const { signal, onEvent, models, ...start } = options;
       const run = await this.workflows.start(spec, start);
-      const done = await this.finish(run.id, start, { tools: spec.tools, signal, onEvent });
+      const done = await this.finish(run.id, start, { tools: spec.tools, models, signal, onEvent });
       return { run: done, output: done.output as O };
     },
   };
@@ -244,9 +249,9 @@ export class TenantClient {
      * object when the agent has a schema, else its final text.
      */
     run: async <O>(spec: AgentSpec<O>, options: AgentInput & StartOptions & Omit<FollowOptions, 'tools'>): Promise<RunResult<O>> => {
-      const { signal, onEvent, ...start } = options;
+      const { signal, onEvent, models, ...start } = options;
       const run = await this.agents.start(spec, start);
-      const done = await this.finish(run.id, start, { tools: spec.tools, signal, onEvent });
+      const done = await this.finish(run.id, start, { tools: spec.tools, models, signal, onEvent });
       return { run: done, output: answerOf(done.output) as O };
     },
   };
@@ -347,6 +352,8 @@ export class TenantClient {
         ...(resolvedBy ? { resolvedBy } : {}),
         ...(handout !== undefined ? { handout } : {}),
       }),
+    /** A `model_call`'s answer as it streams: AI SDK UI message chunks, `seq` the first one's place from 1. */
+    chunks: (id: string, body: ModelCallChunksBody): Promise<ModelCallChunksResult> => this.request('POST', `/v1/interrupts/${encodeURIComponent(id)}/chunks`, body),
     approve: (id: string, options: { approved: boolean; reason?: string; resolvedBy?: string }) =>
       this.interrupts.resolve(id, { approved: options.approved, ...(options.reason ? { reason: options.reason } : {}) }, options.resolvedBy),
     /**
@@ -487,7 +494,7 @@ export class TenantClient {
    * event, it follows the run (`runs.follow`).
    */
   private finish(id: string, start: StartOptions, options: FollowOptions): Promise<RunDetail> {
-    if (start.toolQueue !== undefined && !options.onEvent) return this.runs.waitForEnd(id, { signal: options.signal });
+    if (start.toolQueue !== undefined && !options.onEvent && !options.models) return this.runs.waitForEnd(id, { signal: options.signal });
     return this.runs.follow(id, options);
   }
 
@@ -518,6 +525,10 @@ export class TenantClient {
           // Keyed by attempt: a call the caller asked to retry comes back under the same interrupt.
           const key = `${event.interrupt.id}#${String(event.interrupt.payload.attempt ?? 1)}`;
           if (handler && !resolving.has(key)) resolving.set(key, this.resolveCall(event.interrupt, handler, signal));
+          const model = event.interrupt.kind === 'model_call' && event.interrupt.status === 'open' ? options.models?.[String(event.interrupt.payload.modelId)] : undefined;
+          if (model && !resolving.has(event.interrupt.id)) {
+            resolving.set(event.interrupt.id, answerModelCall(event.interrupt, model, this.interrupts, signal));
+          }
         }
         if (event.type === 'end') break;
       }

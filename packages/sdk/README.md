@@ -138,6 +138,24 @@ telling the model. `usage` reports what the call used against the tool's
 declared `resources`. A tool with no handler is left open for whoever
 resolves it: a person, another process, `junction.interrupts.resolve`.
 
+### Models you call yourself
+
+A model deployed on the `caller` provider is called by your process, not by
+junction. Pass the AI SDK model for each id as `models`, and `agents.run`,
+`workflows.run` and `runs.follow` answer its `model_call` interrupts:
+streaming your model, posting the chunks, resolving with the usage.
+
+```ts
+import { anthropic } from '@ai-sdk/anthropic';
+
+await acme.agents.run(triage, {
+  prompt: 'Ticket 4812 says the export is empty.',
+  models: { 'claude-mine': anthropic('claude-sonnet-5') },
+});
+```
+
+`docs/caller-models.md` has the setup and the HTTP shape.
+
 ## Workflows
 
 See `docs/workflows.md` for the definition and the builder.

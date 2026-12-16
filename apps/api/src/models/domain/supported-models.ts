@@ -201,7 +201,7 @@ export function supportedModel(id: string): SupportedModel | null {
   return BY_ID.get(id) ?? null;
 }
 
-/** The providers a model deployment of `model` may run on. */
+/** The providers a model deployment of `model` may run on. Any model may be the caller's to call. */
 export function deployableOn(model: SupportedModel): Provider[] {
-  return model.deployableOn ?? [model.provider];
+  return [...(model.deployableOn ?? [model.provider]), 'caller'];
 }

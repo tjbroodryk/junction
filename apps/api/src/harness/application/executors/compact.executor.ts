@@ -16,12 +16,11 @@ import { streamEnd } from '../../domain/llm.js';
 import type { TurnContext } from '../../domain/turn-context.js';
 import { StepKinds, type Step, type StepContext, type StepExecutor, type StepOutcome } from '../../domain/orchestrator.js';
 import type { ResourceClaim } from '../../domain/resources.js';
-import type { Run } from '../../domain/run.js';
 import { MODEL_CATALOG, type ModelCatalog } from '../model-catalog.js';
 import { MODEL_CALLER, TRANSCRIPT_STORE, type ModelCaller, type ModelToolSchema, type ModelUsage, type TranscriptStore } from '../ports.js';
 import { TurnContexts, turnOf } from '../turn-contexts.js';
 import { USAGE_LEDGER, recordModelCall, type UsageLedger } from '../usage.js';
-import { llmUsage, modelCallClaims, prepareCall, type PreparedCall } from './llm.executor.js';
+import { llmUsage, modelCallClaims, originOf, prepareCall, type PreparedCall } from './llm.executor.js';
 
 export interface CompactStepInput {
   conversationId: string;
@@ -128,7 +127,7 @@ export class CompactExecutor implements StepExecutor {
     let usage: ModelUsage | null = null;
     if (input.policy.strategy === 'summarize') {
       const prepared = await prepareCall(this.models, this.catalog, context.run, summarizer(input), context.scratch);
-      const summary = await this.summarize(context.run, input, prepared, cut.older, context.signal);
+      const summary = await this.summarize(context, input, prepared, cut.older);
       marker.summary = summary.text;
       usage = summary.usage;
       await recordModelCall(this.usage, prepared.model, {
@@ -172,11 +171,10 @@ export class CompactExecutor implements StepExecutor {
   }
 
   private async summarize(
-    run: Run,
+    { run, frame, signal }: Pick<StepContext, 'run' | 'frame' | 'signal'>,
     input: CompactStepInput,
     prepared: PreparedCall,
     older: UIMessage[],
-    signal: AbortSignal,
   ): Promise<{ text: string; usage: ModelUsage; credentialSource: 'tenant' | 'platform' }> {
     const system = input.policy.instructions ? `${SUMMARIZER_SYSTEM}\n\n${input.policy.instructions}` : SUMMARIZER_SYSTEM;
     const stream = await this.models.stream({
@@ -188,6 +186,7 @@ export class CompactExecutor implements StepExecutor {
       messages: [{ id: 'compaction-input', role: 'user', parts: [{ type: 'text', text: digest(older) }] }],
       tools: [],
       settings: { maxOutputTokens: input.policy.maxSummaryTokens },
+      origin: originOf(run, frame),
       signal,
     });
     const finishing = streamEnd(stream.finish);

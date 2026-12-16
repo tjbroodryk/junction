@@ -90,6 +90,10 @@ import { DEFAULT_STREAM_LOG_RETENTION_MS, STREAM_LOG, STREAM_LOG_RETENTION_MS } 
 import { RunChunkReader } from './application/run-chunk.reader.js';
 import { Sweeper } from './application/sweeper.js';
 import { AiSdkModelCaller } from './infrastructure/ai-sdk/ai-sdk-model-caller.js';
+import { CallerModelCaller } from './application/caller-model-caller.js';
+import { ModelCalls } from './application/model-calls.js';
+import { RoutedModelCaller } from './application/routed-model-caller.js';
+import { ModelCallsController } from './interface/model-calls.controller.js';
 import { RateLimiterGate } from './infrastructure/limits/rate-limiter-gate.js';
 import { LocalScheduler } from './infrastructure/memory/local-scheduler.js';
 import { RabbitMqScheduler } from './infrastructure/rabbitmq/rabbitmq-scheduler.js';
@@ -544,7 +548,10 @@ export class HarnessModule implements NestModule, OnApplicationBootstrap, OnAppl
         { provide: TOOL_CALL_LEDGER, useClass: PostgresToolCallLedger },
         { provide: STREAM_LOG, useClass: PostgresStreamLog },
         { provide: MODEL_CATALOG, useClass: ModelDeploymentsCatalog },
-        { provide: MODEL_CALLER, useClass: AiSdkModelCaller },
+        AiSdkModelCaller,
+        CallerModelCaller,
+        ModelCalls,
+        { provide: MODEL_CALLER, useClass: RoutedModelCaller },
         { provide: RESOURCE_GATE, useClass: RateLimiterGate },
         // Pauses go where the fair queue is: Redis when it is Redis, so the
         // drain and the hand-outs ask Redis rather than Postgres.
@@ -608,6 +615,7 @@ export class HarnessModule implements NestModule, OnApplicationBootstrap, OnAppl
       controllers: [
         RunsController,
         InterruptsController,
+        ModelCallsController,
         ToolCallsController,
         EventsController,
         RunGroupsController,

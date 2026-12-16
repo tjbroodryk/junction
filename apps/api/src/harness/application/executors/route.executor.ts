@@ -8,7 +8,7 @@ import { MODEL_CATALOG, type ModelCatalog } from '../model-catalog.js';
 import { MODEL_CALLER, TRANSCRIPT_STORE, type ModelCaller, type ModelToolSchema, type TranscriptStore } from '../ports.js';
 import { TurnContexts, turnOf } from '../turn-contexts.js';
 import { USAGE_LEDGER, recordModelCall, type UsageLedger } from '../usage.js';
-import { prepareCall } from './llm.executor.js';
+import { originOf, prepareCall } from './llm.executor.js';
 
 export interface RouteStepInput {
   conversationId?: string;
@@ -108,6 +108,7 @@ export class RouteExecutor implements StepExecutor {
       messages: messages.length > 0 ? messages : [{ id: 'route', role: 'user', parts: [{ type: 'text', text: input.system ?? '' }] }],
       tools: [],
       outputSchema: { type: 'object', properties: { model: property }, required: ['model'] },
+      origin: originOf(context.run, context.frame),
       signal: context.signal,
     });
     const finishing = streamEnd(stream.finish);
