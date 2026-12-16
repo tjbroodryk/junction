@@ -1,0 +1,99 @@
+# A deployment config: everything about this install that is configuration
+# rather than traffic. Point JUNCTION_DEPLOYMENT_CONFIG at it (a path, s3://…,
+# ssm:…, aws-sm:…, or the YAML itself) and it is applied on every boot whose
+# config differs from the last one applied. The platform's catalog,
+# credentials, policies and plugins change here and nowhere else, and so do
+# the settings of the tenants it lists under `tenants:`.
+#
+# Nothing secret needs to be in this file: ${env:NAME}, ${ssm:/name} and
+# ${aws-sm:name#field} are replaced with what they name before it is applied.
+# Check it with `junction config check ./deploy/junction.example.yaml --no-secrets`.
+version: 1
+
+platform:
+  # The key mode of a tenant without its own: byok_only | byok_preferred | platform.
+  # Left out: byok_preferred.
+  keyMode: byok_preferred
+  # The platform layer: capacity tenants share, written under `platform::`.
+  # Usually the limits of the platform's own credentials.
+  policies:
+    - { pattern: "llm::anthropic::*::api-call", capacity: 4000, refillAmount: 60, refillPeriodMs: 1000 }
+  # The defaults layer: every tenant's limits, each tenant on its own buckets,
+  # written under `defaults::`. A policy for one tenant (under `tenants`, or
+  # PUT /v1/policies under its header) wins over an equally specific one here.
+  # Leave it out for the built-in defaults.
+  defaultPolicies:
+    - { pattern: "llm::*::*::api-call", capacity: 120, refillAmount: 2, refillPeriodMs: 1000 }
+    - { pattern: "llm::*::*::output-tokens", capacity: 400000, refillAmount: 8000, refillPeriodMs: 60000 }
+    - { pattern: "github:api", capacity: 5, refillAmount: 1, refillPeriodMs: 1000 }
+    - { pattern: "*", capacity: 10000, refillAmount: 200, refillPeriodMs: 1000 }
+  # Every tenant's tool queues of these names: at most this many calls out
+  # with its workers at once. A queue not listed is unbounded.
+  queues:
+    billing: { maxConcurrency: 32 }
+  # Credentials for the platform's model deployments, by name. The
+  # environment's credentials (ANTHROPIC_API_KEY, …) still serve the
+  # supported models directly.
+  credentials:
+    azure-eu: { provider: azure, apiKey: "${aws-sm:junction/platform#azure-eu}", azureResource: platform-eu }
+    # Bedrock on the service's own AWS identity (its task or Lambda role): no key.
+    bedrock: { aws: { region: us-east-1 } }
+  # Which of the supported models (docs/models.md) this install offers.
+  # Leave it out to offer them all.
+  offeredModels: [claude-opus-5-5, claude-sonnet-5-5, claude-haiku-5-5, gpt-5, gpt-5-mini, jev]
+  # Model deployments: supported models run somewhere of the platform's
+  # choosing, for every tenant. `externalModelId` is what the provider calls it.
+  deployments:
+    gpt-5-eu: { model: gpt-5, provider: azure, externalModelId: gpt5-prod, credential: azure-eu }
+    # Bedrock's id for the model is the default; this one names a US inference profile.
+    claude-sonnet-5-5-aws: { model: claude-sonnet-5-5, provider: bedrock, externalModelId: us.anthropic.claude-sonnet-5-5, credential: bedrock }
+  # Old ids, each pointed at what replaces it: a definition naming the old
+  # one runs on the new one.
+  aliases:
+    claude-opus-5: claude-opus-5-5
+    claude-sonnet-5: claude-sonnet-5-5
+    claude-haiku-4-5: claude-haiku-5-5
+
+# The tenants whose settings this file owns: API writes to them are refused.
+# Any tenant not listed is created by the first request naming it in
+# `Junction-Tenant` and configured over the API. Drop one from the list and
+# its settings here are removed and it goes back to the API, not disabled.
+tenants:
+  - id: acme                    # as requests name it in Junction-Tenant
+    keyMode: byok_only          # left out: platform.keyMode
+    policies:                   # the tenant layer: its own, over platform.defaultPolicies; no `acme::` prefix
+      - { pattern: "customer:*", capacity: 20, refillAmount: 2, refillPeriodMs: 1000 }
+      - { pattern: "github:api", capacity: 5, refillAmount: 0, refillPeriodMs: 1000, returnsOnRelease: true }
+    credentials:                # by name, sealed into the vault; see JUNCTION_VAULT
+      anthropic:                # named for its provider: the default for the Claude models
+        apiKey: ${env:ACME_ANTHROPIC_KEY}
+      azure-us:                 # any other name says its provider
+        provider: azure
+        apiKey: ${env:ACME_AZURE_KEY}
+        azureResource: acme-us
+      aws:                      # Bedrock in acme's AWS account, through a role it lets us assume
+        provider: bedrock
+        aws: { region: us-west-2, roleArn: "arn:aws:iam::123456789012:role/junction-bedrock", externalId: acme }
+    deployments:                # model deployments: supported models, run where the tenant says; see docs/models.md
+      gpt-5: { model: gpt-5, provider: azure, externalModelId: acme-gpt5, credential: azure-us }
+      jev-pinned: { model: jev, externalModelId: jev-1.13.0 }
+    compactionPolicies:
+      default: { strategy: summarize, contextFraction: 0.8, keepRecent: 12 }
+
+  - id: globex
+    keyMode: platform
+  - id: initech
+    disabled: true              # its requests are refused
+
+# This install's plugins; a run opts in with `plugins: [name, …]` (docs/plugins.md).
+plugins:
+  failover:
+    kind: fallback
+    models: [gpt-5, gemini-3-pro]
+  tiers:
+    kind: routing
+    rules:
+      - { when: { tools: false, maxPromptTokens: 4000 }, model: claude-haiku-5-5 }
+  json:
+    kind: structured-output
+    model: gpt-5-mini

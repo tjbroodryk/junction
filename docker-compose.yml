@@ -1,0 +1,221 @@
+# What junction talks to locally: Postgres, and Redis for the limits store.
+#
+# Both are addressed by the defaults in apps/api/.env.example, so `bun run dev`
+# and `bun run test` find them with no extra configuration.
+#
+#   docker compose up -d --wait   # blocks until both are accepting traffic
+#   docker compose down           # stop, keep the data
+#   docker compose down -v        # stop and throw it away
+#
+# Jaeger and Prometheus are behind a profile — see the bottom of this file.
+services:
+  # ── The app database ────────────────────────────────────────────────────
+  # Two databases — `junction` for development and `junction_test` for the
+  # suite, which truncates between assertions. Sharing one with local state is
+  # how a test run quietly deletes an afternoon of work.
+  postgres:
+    image: postgres:17-alpine
+    container_name: junction-postgres
+    environment:
+      POSTGRES_USER: junction
+      POSTGRES_PASSWORD: junction
+      POSTGRES_DB: junction
+      POSTGRES_TEST_DB: junction_test
+    ports:
+      # 5433 on the host, 5432 in the container. Off the default deliberately:
+      # a developer machine usually already has *a* Postgres on 5432, and a
+      # compose file that fights it for the port is one that fails to start with
+      # an error about Docker rather than about the conflict.
+      - '5433:5432'
+    volumes:
+      # One directory per app, named for its database: initdb.sh creates
+      # that database and its `_test` twin for each. The schema itself is
+      # applied by Drizzle's migrator from the host (`bun run db:migrate`,
+      # which `db:up` runs), which records what each database has had.
+      - ./apps/api/drizzle:/migrations/junction:ro
+      - ./docker/initdb.sh:/docker-entrypoint-initdb.d/00-initdb.sh:ro
+      # Not in the initdb directory: these are for databases that already
+      # exist, which is the case initdb cannot help with. `bun run db:migrate`.
+      - ./docker/migrate.sh:/usr/local/bin/migrate.sh:ro
+      - ./docker/apply-migrations.sh:/usr/local/bin/apply-migrations.sh:ro
+      - junction-pgdata:/var/lib/postgresql/data
+    # Durability off. This database is disposable: losing it to a hard kill
+    # costs a `down -v`, and a suite that writes a reservation row per
+    # assertion is otherwise paying for fsyncs nobody will ever read back.
+    command:
+      - postgres
+      - -c
+      - fsync=off
+      - -c
+      - synchronous_commit=off
+      - -c
+      - full_page_writes=off
+    healthcheck:
+      # Pinned to TCP on purpose. The init scripts run against a temporary
+      # server that listens on the unix socket only, so a socket `pg_isready`
+      # goes green while the schema is still being created.
+      test: ['CMD-SHELL', 'pg_isready -U junction -d junction -h 127.0.0.1']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+      start_period: 5s
+
+  # ── A transaction-mode pooler ───────────────────────────────────────────
+  # Stands in for RDS Proxy (JUNCTION_BACKEND=postgres-pooled), and is
+  # stricter than it: where the proxy pins a session that LISTENs, SETs or
+  # prepares, PgBouncer hands the server connection on after each
+  # transaction, so whatever relied on the session breaks outright and a
+  # test sees it. It is an approximation all the same: it does not pin, so
+  # it cannot say what would have pinned. See docs/rds-proxy.md.
+  #
+  #   docker compose --profile pooler up -d --wait
+  #   TEST_DATABASE_URL=postgres://junction:junction@localhost:6433/junction_test
+  pgbouncer:
+    image: edoburu/pgbouncer:v1.24.1-p1
+    container_name: junction-pgbouncer
+    profiles: ['pooler']
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DB_HOST: postgres
+      DB_USER: junction
+      DB_PASSWORD: junction
+      AUTH_TYPE: scram-sha-256
+      POOL_MODE: transaction
+      # Protocol-level prepared statements off, as RDS Proxy gives no promise about them.
+      MAX_PREPARED_STATEMENTS: '0'
+      MAX_CLIENT_CONN: '1000'
+      DEFAULT_POOL_SIZE: '20'
+    ports:
+      # 6433 on the host, for the same reason Postgres is on 5433.
+      - '6433:5432'
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -h 127.0.0.1 -p 5432 -U junction']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  # ── Event bus ───────────────────────────────────────────────────────────
+  # Only needed with JUNCTION_EVENT_BUS, JUNCTION_SCHEDULER or
+  # JUNCTION_LIVENESS set to rabbitmq; the defaults are the Postgres above,
+  # and each can be `redis` instead. Behind a profile so `db:up` stays the
+  # suite's one dependency.
+  #
+  #   docker compose --profile rabbitmq up -d --wait
+  rabbitmq:
+    image: rabbitmq:4.1-management-alpine
+    container_name: junction-rabbitmq
+    profiles: ['rabbitmq']
+    volumes:
+      # The event exchange tells pods the moment another one's connection
+      # closes (JUNCTION_LIVENESS=rabbitmq). Without it they find out by polling.
+      - ./docker/rabbitmq/enabled_plugins:/etc/rabbitmq/enabled_plugins:ro
+    ports:
+      # 5673/15673 on the host, for the same reason Postgres is on 5433.
+      - '5673:5672'
+      # Management UI — http://localhost:15673, guest/guest.
+      - '15673:15672'
+    healthcheck:
+      test: ['CMD', 'rabbitmq-diagnostics', '-q', 'check_port_connectivity']
+      interval: 2s
+      timeout: 5s
+      retries: 30
+      start_period: 10s
+
+  # ── Limits ──────────────────────────────────────────────────────────────
+  # The limiter and fair queue with JUNCTION_STATE_STORE=redis; the suite
+  # tests that store against it in database 15. `noeviction` because a key
+  # Redis drops on its own is a limit forgotten or a waiter lost, with
+  # nothing to say so; full, it refuses writes instead, and steps wait.
+  redis:
+    image: redis:7.4-alpine
+    container_name: junction-redis
+    command: ['redis-server', '--appendonly', 'yes', '--appendfsync', 'everysec', '--maxmemory-policy', 'noeviction']
+    ports:
+      # 6380 on the host, for the same reason Postgres is on 5433.
+      - '6380:6379'
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  # A three-shard Redis Cluster in one container, for the Redis suites with
+  # REDIS_CLUSTER=on (ElastiCache with cluster mode, Serverless):
+  #
+  #   docker compose --profile redis-cluster up -d --wait
+  #   TEST_REDIS_URL=redis://127.0.0.1:7001 TEST_REDIS_CLUSTER=on bun test test/integration/redis-*
+  #
+  # Nodes announce 127.0.0.1 and the same ports the host maps, so the
+  # cluster's redirects reach them from outside the container.
+  redis-cluster:
+    image: redis:7.4-alpine
+    container_name: junction-redis-cluster
+    profiles: ['redis-cluster']
+    entrypoint: ['sh', '-c']
+    command:
+      - |
+        for port in 7001 7002 7003; do
+          redis-server --port $$port --cluster-enabled yes --cluster-config-file nodes-$$port.conf --cluster-announce-ip 127.0.0.1 --maxmemory-policy noeviction --daemonize yes
+        done
+        sleep 1
+        redis-cli --cluster create 127.0.0.1:7001 127.0.0.1:7002 127.0.0.1:7003 --cluster-yes
+        tail -f /dev/null
+    ports:
+      - '7001:7001'
+      - '7002:7002'
+      - '7003:7003'
+    healthcheck:
+      test: ['CMD-SHELL', 'redis-cli -p 7001 cluster info | grep -q cluster_state:ok']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  # ── Observability ───────────────────────────────────────────────────────
+  # Behind a profile, so `bun run db:up` stays what it has always been: the
+  # one dependency the test suite has. The suite asserts on the metric
+  # registry in-process and needs neither of these.
+  #
+  #   bun run obs:up    # Jaeger + Prometheus, alongside whatever is running
+  #   bun run obs:down
+  #
+  # Both are disposable and hold no volume on purpose: local telemetry is
+  # worth exactly as much as the session that produced it.
+  jaeger:
+    image: jaegertracing/jaeger:2.11.0
+    container_name: junction-jaeger
+    profiles: ['observability']
+    ports:
+      # The UI. Traces show up under the `@junction/api` service.
+      - '16686:16686'
+      # OTLP/HTTP ingest, which is what `OTEL_EXPORTER_OTLP_ENDPOINT` points at.
+      - '4318:4318'
+      # OTLP/gRPC, unused here but the port anything else would expect.
+      - '4317:4317'
+    environment:
+      COLLECTOR_OTLP_ENABLED: 'true'
+      MEMORY_MAX_TRACES: '20000'
+
+  prometheus:
+    image: prom/prometheus:v3.7.3
+    container_name: junction-prometheus
+    profiles: ['observability']
+    ports:
+      - '9090:9090'
+    volumes:
+      - ./docker/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      # Exemplars are what link a histogram bucket to the trace that produced
+      # it, and Prometheus discards them unless this is on. Without it the
+      # samples still scrape fine and the link into Jaeger silently is not
+      # there — which is the whole payoff of running the two together.
+      - --enable-feature=exemplar-storage
+      - --storage.tsdb.retention.time=6h
+    extra_hosts:
+      # Reaches the API running on the host under `bun run dev`.
+      - 'host.docker.internal:host-gateway'
+
+volumes:
+  junction-pgdata:

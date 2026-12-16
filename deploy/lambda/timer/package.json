@@ -1,0 +1,9 @@
+{
+  "name": "@junction/lambda-timer",
+  "private": true,
+  "type": "module",
+  "description": "Holds a delayed wake on Lambda durable execution, then invokes the advance function. See docs/runtimes.md.",
+  "dependencies": {
+    "@aws/durable-execution-sdk-js": "^2.6.0"
+  }
+}

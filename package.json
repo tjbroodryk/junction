@@ -1,0 +1,42 @@
+{
+  "name": "junction",
+  "private": true,
+  "packageManager": "bun@1.2.19",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "test": "turbo run test",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "clean": "turbo run clean",
+    "db:up": "docker compose up -d --wait && bun run db:migrate",
+    "db:down": "docker compose down",
+    "db:migrate": "docker compose exec -T postgres sh /usr/local/bin/migrate.sh && bun apps/api/src/cli/main.ts migrate --database-url postgres://junction:junction@localhost:5433/junction && bun apps/api/src/cli/main.ts migrate --database-url postgres://junction:junction@localhost:5433/junction_test",
+    "db:reset": "docker compose down -v && bun run db:up",
+    "obs:up": "docker compose --profile observability up -d --wait",
+    "obs:down": "docker compose --profile observability down",
+    "e2e": "bun packages/loadgen/src/main.ts verify",
+    "loadtest": "bun packages/loadgen/src/main.ts load",
+    "loadtest:k6": "k6 run load/k6/mixed.js",
+    "junction": "bun apps/api/src/cli/main.ts",
+    "format": "prettier --write \"**/*.{ts,tsx,js,mjs,json,md,css,html}\"",
+    "format:check": "prettier --check \"**/*.{ts,tsx,js,mjs,json,md,css,html}\"",
+    "prepare": "husky"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.5.11",
+    "@commitlint/cli": "^21.2.2",
+    "@commitlint/config-conventional": "^21.2.2",
+    "husky": "^9.1.7",
+    "prettier": "^3",
+    "turbo": "^2",
+    "typescript": "^5"
+  },
+  "engines": {
+    "bun": ">=1.2.0"
+  }
+}

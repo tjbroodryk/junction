@@ -1,0 +1,45 @@
+# The OpenTelemetry Collector extension in the `lambda` image target
+# (apps/api/Dockerfile), at the extension's default config path.
+#
+# The server sends spans and metrics here before each response ends, which
+# is a local hop. `decouple` hands them on once the response has gone: the
+# extension tells Lambda it is done only after they are exported, so they
+# leave before the sandbox freezes and the caller never waits on them.
+#
+# JUNCTION_OTLP_UPSTREAM is an OTLP/HTTP root (a gateway collector, Grafana
+# Cloud, Honeycomb), with /v1/traces and /v1/metrics appended. For anything
+# else (auth headers, separate trace and metric backends, remote write), put
+# your own config in S3 and point OPENTELEMETRY_COLLECTOR_CONFIG_URI at it.
+
+receivers:
+  otlp:
+    protocols:
+      http:
+        endpoint: localhost:4318
+
+processors:
+  decouple: {}
+
+exporters:
+  otlphttp:
+    endpoint: ${env:JUNCTION_OTLP_UPSTREAM}
+    # The sandbox is held, billed and unable to take the next invocation,
+    # until the export ends. With the default retries an unreachable
+    # backend held it for minutes. Without them a failed export loses that
+    # invocation's spans; metrics are cumulative, so the next export brings
+    # them up to date. (This build refuses to start with any other
+    # `retry_on_failure` setting, `max_elapsed_time` included.)
+    timeout: 3s
+    retry_on_failure:
+      enabled: false
+
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [decouple]
+      exporters: [otlphttp]
+    metrics:
+      receivers: [otlp]
+      processors: [decouple]
+      exporters: [otlphttp]

@@ -1,0 +1,12 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "./src",
+    "outDir": "./dist",
+    // Kept out of `dist/`, which turbo caches as this task's output: a build
+    // whose cache is restored would otherwise find a tsbuildinfo claiming
+    // everything is current and emit nothing.
+    "tsBuildInfoFile": "./tsconfig.tsbuildinfo"
+  },
+  "include": ["src/**/*"]
+}

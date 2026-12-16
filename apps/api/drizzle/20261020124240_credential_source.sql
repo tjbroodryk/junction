@@ -1,0 +1,3 @@
+ALTER TABLE "provider_credential" ADD COLUMN "source" text DEFAULT 'vault' NOT NULL;--> statement-breakpoint
+ALTER TABLE "provider_credential" ADD COLUMN "source_name" text;--> statement-breakpoint
+ALTER TABLE "provider_credential" ADD CONSTRAINT "provider_credential_source" CHECK (("provider_credential"."source" = 'vault' AND "provider_credential"."source_name" IS NULL) OR ("provider_credential"."source" = 'callback' AND "provider_credential"."source_name" IS NOT NULL AND "provider_credential"."secret_name" IS NULL));

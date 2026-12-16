@@ -1,0 +1,12 @@
+{
+  // For Bun, not tsc: scripts run from the repo root (db:migrate, junction,
+  // e2e, loadtest) read this file, not the package's own tsconfig, and the
+  // API's NestJS decorators need the legacy mode. Without it Bun walks up to
+  // whatever tsconfig the parent directory has. Type checking stays per package.
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true
+  },
+  "files": []
+}

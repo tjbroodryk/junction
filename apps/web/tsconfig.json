@@ -1,0 +1,5 @@
+{
+  "extends": "@junction/typescript-config/react-app.json",
+  "include": ["src/**/*", "vite.config.ts"],
+  "exclude": ["node_modules", "dist"]
+}

@@ -1,0 +1,15 @@
+# Scrapes the API's metrics port, which is not the port it serves the product
+# on. See packages/observability/src/metrics/metrics-server.ts for why those
+# are separate.
+global:
+  scrape_interval: 5s
+  # Local work wants to see a change land, not wait out a production interval.
+  # A real deployment scrapes every 15-30s.
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: junction-api
+    # host.docker.internal reaches the API running on the host under
+    # `bun run dev`. A containerised API would be reached by service name.
+    static_configs:
+      - targets: ['host.docker.internal:9465']

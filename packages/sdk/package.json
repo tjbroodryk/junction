@@ -1,0 +1,58 @@
+{
+  "name": "@junction/sdk",
+  "version": "0.0.0",
+  "private": true,
+  "type": "commonjs",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./rabbitmq": {
+      "types": "./dist/rabbitmq.d.ts",
+      "default": "./dist/rabbitmq.js"
+    },
+    "./redis": {
+      "types": "./dist/redis.d.ts",
+      "default": "./dist/redis.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev": "tsc -p tsconfig.json --watch --preserveWatchOutput",
+    "typecheck": "tsc -p tsconfig.test.json",
+    "lint": "biome lint .",
+    "test": "bun test",
+    "clean": "rm -rf dist .turbo *.tsbuildinfo"
+  },
+  "dependencies": {
+    "@junction/shared": "workspace:*",
+    "@junction/workflow": "workspace:*",
+    "ai": "^7.0.137",
+    "zod": "^4.5.4"
+  },
+  "peerDependencies": {
+    "amqplib": "^0.10",
+    "ioredis": "^6.0.0"
+  },
+  "peerDependenciesMeta": {
+    "amqplib": {
+      "optional": true
+    },
+    "ioredis": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/amqplib": "^0.10.8",
+    "@types/bun": "latest",
+    "amqplib": "^0.10",
+    "ioredis": "^6.0.0",
+    "typescript": "^5"
+  }
+}
