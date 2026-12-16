@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 1690" role="img" aria-labelledby="t d">
+<title id="t">Sequence: a chat message through an app service and Junction</title>
+<desc id="d">Thirty numbered steps across six services: User, Frontend, App service, App DB, Junction and the app's tool worker. A user message goes through the app service into Junction as a run, a tool call is handed out to a worker and resolved, an optional approval goes through the app's permission check, and the end event closes the run. A reload reads the chat from the app DB, never from Junction.</desc>
+<defs>
+<marker id="ak" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="18" refX="0" refY="9" orient="auto"><path d="M0 0L14 9L0 18z" fill="#003688"/></marker>
+<marker id="ar" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="18" refX="0" refY="9" orient="auto"><path d="M0 0L14 9L0 18z" fill="#E32017"/></marker>
+<marker id="ag" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="18" refX="0" refY="9" orient="auto"><path d="M0 0L14 9L0 18z" fill="#00782A"/></marker>
+<marker id="aw" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="18" refX="0" refY="9" orient="auto"><path d="M0 0L14 9L0 18z" fill="#6950A1"/></marker>
+<marker id="tk" markerUnits="userSpaceOnUse" markerWidth="6" markerHeight="20" refX="3" refY="10" orient="auto"><rect width="6" height="20" rx="1" fill="#003688"/></marker>
+<marker id="tr" markerUnits="userSpaceOnUse" markerWidth="6" markerHeight="20" refX="3" refY="10" orient="auto"><rect width="6" height="20" rx="1" fill="#E32017"/></marker>
+<marker id="tg" markerUnits="userSpaceOnUse" markerWidth="6" markerHeight="20" refX="3" refY="10" orient="auto"><rect width="6" height="20" rx="1" fill="#00782A"/></marker>
+<marker id="tw" markerUnits="userSpaceOnUse" markerWidth="6" markerHeight="20" refX="3" refY="10" orient="auto"><rect width="6" height="20" rx="1" fill="#6950A1"/></marker>
+</defs>
+<style>
+text{font-family:'Gill Sans','Gill Sans MT','Johnston100','P22 Underground',Calibri,'Trebuchet MS',sans-serif;fill:#0019A8}
+.m{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace;font-size:.86em}
+.h{font-size:28px;font-weight:700}
+.c{font-size:12px;font-weight:700;letter-spacing:2px}
+.kn{font-size:14px;font-weight:700}
+.kd{font-size:12.5px}
+.l{font-size:15px}
+.i{font-style:italic}
+.n{font-size:12px;font-weight:700;text-anchor:middle}
+.p{font-size:13px;font-weight:700;text-anchor:middle}
+.s{fill:#fff;stroke-width:3.5}
+.ln{fill:none;stroke-width:6}
+.k{stroke:#003688}.r{stroke:#E32017}.g{stroke:#00782A}.w{stroke:#6950A1}
+.ln.k{marker-start:url(#tk);marker-end:url(#ak)}
+.ln.r{marker-start:url(#tr);marker-end:url(#ar)}
+.ln.g{marker-start:url(#tg);marker-end:url(#ag)}
+.ln.w{marker-start:url(#tw);marker-end:url(#aw)}
+.d{stroke-dasharray:9 5}
+.lane{stroke:#A0A5A9;stroke-width:3;fill:none}
+.e{fill:#fff;stroke:#000;stroke-width:3}
+.z{fill:#C9E6F5;opacity:.6}
+.y{fill:#FFD300;opacity:.55}
+</style>
+<rect width="1100" height="1690" rx="18" fill="#FBFAF5"/>
+
+<text class="c" x="32" y="30">SEQUENCE</text>
+<text class="h" x="32" y="60">Chat message</text>
+
+<!-- key -->
+<rect x="32" y="78" width="1036" height="200" rx="12" fill="#fff" stroke="#0019A8" stroke-width="1.5"/>
+<text class="c" x="56" y="104">KEY TO LINES</text>
+<g transform="translate(56,128)"><path class="ln r" d="M3 0H30"/><text class="kn" x="58" y="5">Opens an interrupt</text><text class="kd" x="58" y="23">The run stops and waits: <tspan class="m">tool_call</tspan>, approval,</text><text class="kd" x="58" y="39"><tspan class="m">sub_run</tspan>, <tspan class="m">human_input</tspan>, timer or resource.</text></g>
+<g transform="translate(400,128)"><path class="ln g" d="M3 0H30"/><text class="kn" x="58" y="5">Resolves an interrupt</text><text class="kd" x="58" y="23">The answer the run was waiting on</text><text class="kd" x="58" y="39">comes back.</text></g>
+<g transform="translate(744,128)"><path class="ln w" d="M3 0H30"/><text class="kn" x="58" y="5">Wakes a run</text><text class="kd" x="58" y="23">The run is due again, so the next advance</text><text class="kd" x="58" y="39">picks it up.</text></g>
+<g transform="translate(56,192)"><path class="ln k" d="M3 0H30"/><text class="kn" x="58" y="5">Call</text><text class="kd" x="58" y="23">An ordinary request or step.</text></g>
+<g transform="translate(400,192)"><path class="ln k d" d="M3 0H30"/><text class="kn" x="58" y="5">Reply or event</text><text class="kd" x="58" y="23">A response, or events streamed back.</text><text class="kd" x="58" y="39">Dashed, in the colour of what it carries.</text></g>
+<g transform="translate(744,192)"><rect class="z" x="0" y="-12" width="44" height="24" rx="8"/><text class="kn" x="58" y="5">Zone</text><text class="kd" x="58" y="23">Steps inside a loop, alt, par, opt or child</text><text class="kd" x="58" y="39">run share a tinted zone.</text></g>
+<text class="kd" x="56" y="252">Line colour shows what a message does, not which service sends it. Services are the grey lanes, named at the top.</text>
+<text class="kd" x="56" y="268">Step numbers take their line's colour. A ring on a lane is a step that service does on its own. Yellow marks a note and the lanes it covers.</text>
+
+<!-- zone: opt -->
+<rect class="z" x="16" y="1136" width="1068" height="350" rx="16"/>
+
+<!-- lanes -->
+<path class="lane" d="M620 338V1664M704 338V1664M788 338V1664M872 338V1664M956 338V1664M1040 338V1664"/>
+<g class="e"><circle cx="620" cy="338" r="7"/><circle cx="704" cy="338" r="7"/><circle cx="788" cy="338" r="7"/><circle cx="872" cy="338" r="7"/><circle cx="956" cy="338" r="7"/><circle cx="1040" cy="338" r="7"/><circle cx="620" cy="1664" r="7"/><circle cx="704" cy="1664" r="7"/><circle cx="788" cy="1664" r="7"/><circle cx="872" cy="1664" r="7"/><circle cx="956" cy="1664" r="7"/><circle cx="1040" cy="1664" r="7"/></g>
+<text class="p" x="620" y="320">User</text>
+<text class="p" x="704" y="320">Frontend</text>
+<text class="p" x="788" y="304">App</text><text class="p" x="788" y="320">service</text>
+<text class="p" x="872" y="320">App DB</text>
+<text class="p" x="956" y="320">Junction</text>
+<text class="p" x="1040" y="304">Tool worker</text><text class="p" x="1040" y="320">(app)</text>
+
+<!-- steps -->
+<g transform="translate(0,372)"><path class="ln k" d="M620 0H690"/><circle class="s k" cx="48" r="12"/><text class="n" x="48" y="4">1</text><text class="l" x="72" y="5">types a message</text></g>
+<g transform="translate(0,410)"><path class="ln k" d="M704 0H774"/><circle class="s k" cx="48" r="12"/><text class="n" x="48" y="4">2</text><text class="l" x="72" y="5"><tspan class="m">POST /chats/:id/messages</tspan> (session)</text></g>
+<g transform="translate(0,448)"><circle class="s k" cx="788" r="8"/><circle class="s k" cx="48" r="12"/><text class="n" x="48" y="4">3</text><text class="l" x="72" y="5">may this user use this agent and this chat</text></g>
+<g transform="translate(0,486)"><path class="ln k" d="M788 0H858"/><circle class="s k" cx="48" r="12"/><text class="n" x="48" y="4">4</text><text class="l" x="72" y="5">insert user message, assistant message pending</text></g>
+<g transform="translate(0,524)"><path class="ln k" d="M788 0H942"/><circle class="s k" cx="48" r="12"/><text class="n" x="48" y="4">5</text><text class="l" x="72" y="5"><tspan class="m">POST /v1/runs</tspan> (agent definition claiming <tspan class="m">user:u_42</tspan>,</text><text class="l" x="72" y="23">conversationId, toolQueue app)</text></g>
+<g transform="translate(0,580)"><path class="ln k d" d="M956 0H802"/><circle class="s k" cx="48" r="12"/><text class="n" x="48" y="4">6</text><text class="l" x="72" y="5">run id</text></g>
+<g transform="translate(0,618)"><path class="ln k" d="M788 0H858"/><circle class="s k" cx="48" r="12"/><text class="n" x="48" y="4">7</text><text class="l" x="72" y="5">runId and rootRunId mapped to chat and user</text></g>
+<g transform="translate(0,656)"><path class="ln k" d="M788 0H942"/><circle class="s k" cx="48" r="12"/><text class="n" x="48" y="4">8</text><text class="l" x="72" y="5"><tspan class="m">GET /v1/runs/:id/events</tspan>, for display only.</text><text class="l" x="72" y="23">The workers run the tools</text></g>
+<g transform="translate(0,712)"><path class="ln k d" d="M788 0H718"/><circle class="s k" cx="48" r="12"/><text class="n" x="48" y="4">9</text><text class="l" x="72" y="5">accepted</text></g>
+<g transform="translate(0,750)"><path class="ln k d" d="M956 0H802"/><circle class="s k" cx="48" r="12"/><text class="n" x="48" y="4">10</text><text class="l" x="72" y="5">chunk events</text></g>
+<g transform="translate(0,788)"><path class="ln k" d="M788 0H858"/><circle class="s k" cx="48" r="12"/><text class="n" x="48" y="4">11</text><text class="l" x="72" y="5">append to the assistant message projection</text></g>
+<g transform="translate(0,826)"><path class="ln k d" d="M788 0H718"/><circle class="s k" cx="48" r="12"/><text class="n" x="48" y="4">12</text><text class="l" x="72" y="5">delta over websocket</text></g>
+<g transform="translate(0,864)"><path class="ln r" d="M956 0H1026"/><circle class="s r" cx="48" r="12"/><text class="n" x="48" y="4">13</text><text class="l" x="72" y="5"><tspan class="m">tool_call</tspan> handed out on queue app (pull lease, or pushed</text><text class="l" x="72" y="23">through RabbitMQ or Redis, see 2c)</text></g>
+<g transform="translate(0,920)"><path class="ln r" d="M1040 0H886"/><circle class="s r" cx="48" r="12"/><text class="n" x="48" y="4">14</text><text class="l" x="72" y="5">look up the user by <tspan class="m">interrupt.rootRunId</tspan></text></g>
+<g transform="translate(0,958)"><circle class="s k" cx="1040" r="8"/><circle class="s k" cx="48" r="12"/><text class="n" x="48" y="4">15</text><text class="l" x="72" y="5">run the tool with that user's scope and the app's credentials</text></g>
+<g transform="translate(0,996)"><path class="ln g" d="M1040 0H970"/><circle class="s g" cx="48" r="12"/><text class="n" x="48" y="4">16</text><text class="l" x="72" y="5"><tspan class="m">POST /v1/interrupts/:id/resolve</tspan> (output, handout)</text></g>
+<g transform="translate(0,1034)"><path class="ln g d" d="M956 0H802"/><circle class="s g" cx="48" r="12"/><text class="n" x="48" y="4">17</text><text class="l" x="72" y="5">interrupt resolved, step events</text></g>
+<g transform="translate(0,1072)"><path class="ln k" d="M788 0H858"/><circle class="s k" cx="48" r="12"/><text class="n" x="48" y="4">18</text><text class="l" x="72" y="5">record the tool step for display</text></g>
+<g transform="translate(0,1110)"><path class="ln k d" d="M788 0H718"/><circle class="s k" cx="48" r="12"/><text class="n" x="48" y="4">19</text><text class="l" x="72" y="5">show the step</text></g>
+
+<text class="c" x="36" y="1162">OPT</text><text class="l i" x="76" y="1163">the tool needs approval</text>
+<g transform="translate(0,1194)"><path class="ln r d" d="M956 0H802"/><circle class="s r" cx="48" r="12"/><text class="n" x="48" y="4">20</text><text class="l" x="72" y="5">interrupt event (approval)</text></g>
+<g transform="translate(0,1232)"><path class="ln k" d="M788 0H858"/><circle class="s k" cx="48" r="12"/><text class="n" x="48" y="4">21</text><text class="l" x="72" y="5">pending approval for this chat</text></g>
+<g transform="translate(0,1270)"><path class="ln k d" d="M788 0H718"/><circle class="s k" cx="48" r="12"/><text class="n" x="48" y="4">22</text><text class="l" x="72" y="5">approve or deny card</text></g>
+<g transform="translate(0,1308)"><path class="ln k" d="M620 0H690"/><circle class="s k" cx="48" r="12"/><text class="n" x="48" y="4">23</text><text class="l" x="72" y="5">approve</text></g>
+<g transform="translate(0,1346)"><path class="ln k" d="M704 0H774"/><circle class="s k" cx="48" r="12"/><text class="n" x="48" y="4">24</text><text class="l" x="72" y="5"><tspan class="m">POST /approvals/:id</tspan></text></g>
+<g transform="translate(0,1384)"><circle class="s k" cx="788" r="8"/><circle class="s k" cx="48" r="12"/><text class="n" x="48" y="4">25</text><text class="l" x="72" y="5">may this user approve this call</text></g>
+<g transform="translate(0,1422)"><path class="ln g" d="M788 0H942"/><circle class="s g" cx="48" r="12"/><text class="n" x="48" y="4">26</text><text class="l" x="72" y="5"><tspan class="m">POST /v1/interrupts/:id/resolve</tspan> (approved)</text></g>
+<g transform="translate(0,1460)"><path class="ln r" d="M956 0H1026"/><circle class="s r" cx="48" r="12"/><text class="n" x="48" y="4">27</text><text class="l" x="72" y="5"><tspan class="m">tool_call</tspan> handed out once its resources are claimed</text></g>
+
+<g transform="translate(0,1516)"><path class="ln k d" d="M956 0H802"/><circle class="s k" cx="48" r="12"/><text class="n" x="48" y="4">28</text><text class="l" x="72" y="5">end event (completed)</text></g>
+<g transform="translate(0,1554)"><path class="ln k" d="M788 0H858"/><circle class="s k" cx="48" r="12"/><text class="n" x="48" y="4">29</text><text class="l" x="72" y="5">final text, usage, status complete</text></g>
+<g transform="translate(0,1592)"><path class="ln k d" d="M788 0H718"/><circle class="s k" cx="48" r="12"/><text class="n" x="48" y="4">30</text><text class="l" x="72" y="5">done</text></g>
+
+<!-- note -->
+<g transform="translate(0,1632)"><rect class="y" x="690" y="-8" width="196" height="16" rx="8"/><rect class="y" x="34" y="-11" width="54" height="22" rx="6"/><text class="c" x="40" y="4">NOTE</text><text class="l" x="98" y="5">a reload or reconnect reads the chat from the app DB, never from Junction</text></g>
+</svg>

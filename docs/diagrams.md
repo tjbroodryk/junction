@@ -1,11 +1,12 @@
 # Diagrams
 
 How a run moves, drawn. Mermaid, so GitHub renders them; `docs/harness.md`
-has the prose.
+has the prose. The colours and line rules are in [`docs/style.md`](style.md).
 
 ## The pieces and where the seams are
 
 ```mermaid
+%%{init: {'theme':'base','fontFamily':'Gill Sans, Gill Sans MT, Johnston100, P22 Underground, Calibri, Trebuchet MS, sans-serif','themeVariables':{'fontFamily':'Gill Sans, Gill Sans MT, Johnston100, P22 Underground, Calibri, Trebuchet MS, sans-serif','background':'#FBFAF5','primaryColor':'#FFFFFF','primaryTextColor':'#0019A8','primaryBorderColor':'#000000','lineColor':'#0098D4','nodeBorder':'#000000','mainBkg':'#FFFFFF','secondaryColor':'#C9E6F5','tertiaryColor':'#FBFAF5','clusterBkg':'#F1F1EC','clusterBorder':'#A0A5A9','edgeLabelBackground':'#FBFAF5','actorBkg':'#FFFFFF','actorBorder':'#000000','actorTextColor':'#0019A8','actorLineColor':'#A0A5A9','signalColor':'#0098D4','signalTextColor':'#0098D4','loopTextColor':'#0098D4','labelBoxBkgColor':'#C9E6F5','labelBoxBorderColor':'#0098D4','labelTextColor':'#0019A8','noteBkgColor':'#C9E6F5','noteBorderColor':'#0098D4','noteTextColor':'#0019A8','sequenceNumberColor':'#FFFFFF'}}}%%
 flowchart LR
   subgraph callers["callers"]
     http["HTTP /v1<br/>runs · interrupts · conversations"]
@@ -62,6 +63,7 @@ the same whichever adapter is bound.
 ## A run's life
 
 ```mermaid
+%%{init: {'theme':'base','fontFamily':'Gill Sans, Gill Sans MT, Johnston100, P22 Underground, Calibri, Trebuchet MS, sans-serif','themeVariables':{'fontFamily':'Gill Sans, Gill Sans MT, Johnston100, P22 Underground, Calibri, Trebuchet MS, sans-serif','background':'#FBFAF5','primaryColor':'#FFFFFF','primaryTextColor':'#0019A8','primaryBorderColor':'#000000','lineColor':'#0098D4','nodeBorder':'#000000','mainBkg':'#FFFFFF','secondaryColor':'#C9E6F5','tertiaryColor':'#FBFAF5','clusterBkg':'#F1F1EC','clusterBorder':'#A0A5A9','edgeLabelBackground':'#FBFAF5','actorBkg':'#FFFFFF','actorBorder':'#000000','actorTextColor':'#0019A8','actorLineColor':'#A0A5A9','signalColor':'#0098D4','signalTextColor':'#0098D4','loopTextColor':'#0098D4','labelBoxBkgColor':'#C9E6F5','labelBoxBorderColor':'#0098D4','labelTextColor':'#0019A8','noteBkgColor':'#C9E6F5','noteBorderColor':'#0098D4','noteTextColor':'#0019A8','sequenceNumberColor':'#FFFFFF'}}}%%
 stateDiagram-v2
   [*] --> queued: POST /v1/runs
   queued --> running: advance acquires the lease
@@ -86,6 +88,7 @@ stateDiagram-v2
 ## One advance
 
 ```mermaid
+%%{init: {'theme':'base','fontFamily':'Gill Sans, Gill Sans MT, Johnston100, P22 Underground, Calibri, Trebuchet MS, sans-serif','themeVariables':{'fontFamily':'Gill Sans, Gill Sans MT, Johnston100, P22 Underground, Calibri, Trebuchet MS, sans-serif','background':'#FBFAF5','primaryColor':'#FFFFFF','primaryTextColor':'#0019A8','primaryBorderColor':'#000000','lineColor':'#0098D4','nodeBorder':'#000000','mainBkg':'#FFFFFF','secondaryColor':'#C9E6F5','tertiaryColor':'#FBFAF5','clusterBkg':'#F1F1EC','clusterBorder':'#A0A5A9','edgeLabelBackground':'#FBFAF5','actorBkg':'#FFFFFF','actorBorder':'#000000','actorTextColor':'#0019A8','actorLineColor':'#A0A5A9','signalColor':'#0098D4','signalTextColor':'#0098D4','loopTextColor':'#0098D4','labelBoxBkgColor':'#C9E6F5','labelBoxBorderColor':'#0098D4','labelTextColor':'#0019A8','noteBkgColor':'#C9E6F5','noteBorderColor':'#0098D4','noteTextColor':'#0019A8','sequenceNumberColor':'#FFFFFF'}}}%%
 flowchart TD
   A["advance(runId)"] --> B{"acquire lease?"}
   B -- "no: another pod has it" --> B2["requestWake → holder loops once more"] --> Z
@@ -109,6 +112,7 @@ flowchart TD
 ## An agent turn with a tool the caller runs
 
 ```mermaid
+%%{init: {'theme':'base','fontFamily':'Gill Sans, Gill Sans MT, Johnston100, P22 Underground, Calibri, Trebuchet MS, sans-serif','themeVariables':{'fontFamily':'Gill Sans, Gill Sans MT, Johnston100, P22 Underground, Calibri, Trebuchet MS, sans-serif','background':'#FBFAF5','primaryColor':'#FFFFFF','primaryTextColor':'#0019A8','primaryBorderColor':'#000000','lineColor':'#0098D4','nodeBorder':'#000000','mainBkg':'#FFFFFF','secondaryColor':'#C9E6F5','tertiaryColor':'#FBFAF5','clusterBkg':'#F1F1EC','clusterBorder':'#A0A5A9','edgeLabelBackground':'#FBFAF5','actorBkg':'#FFFFFF','actorBorder':'#000000','actorTextColor':'#0019A8','actorLineColor':'#A0A5A9','signalColor':'#0098D4','signalTextColor':'#0098D4','loopTextColor':'#0098D4','labelBoxBkgColor':'#C9E6F5','labelBoxBorderColor':'#0098D4','labelTextColor':'#0019A8','noteBkgColor':'#C9E6F5','noteBorderColor':'#0098D4','noteTextColor':'#0019A8','sequenceNumberColor':'#FFFFFF'}}}%%
 sequenceDiagram
   autonumber
   participant C as caller
@@ -146,6 +150,7 @@ sequenceDiagram
 ## A sub-agent needing an approval, seen from the root
 
 ```mermaid
+%%{init: {'theme':'base','fontFamily':'Gill Sans, Gill Sans MT, Johnston100, P22 Underground, Calibri, Trebuchet MS, sans-serif','themeVariables':{'fontFamily':'Gill Sans, Gill Sans MT, Johnston100, P22 Underground, Calibri, Trebuchet MS, sans-serif','background':'#FBFAF5','primaryColor':'#FFFFFF','primaryTextColor':'#0019A8','primaryBorderColor':'#000000','lineColor':'#0098D4','nodeBorder':'#000000','mainBkg':'#FFFFFF','secondaryColor':'#C9E6F5','tertiaryColor':'#FBFAF5','clusterBkg':'#F1F1EC','clusterBorder':'#A0A5A9','edgeLabelBackground':'#FBFAF5','actorBkg':'#FFFFFF','actorBorder':'#000000','actorTextColor':'#0019A8','actorLineColor':'#A0A5A9','signalColor':'#0098D4','signalTextColor':'#0098D4','loopTextColor':'#0098D4','labelBoxBkgColor':'#C9E6F5','labelBoxBorderColor':'#0098D4','labelTextColor':'#0019A8','noteBkgColor':'#C9E6F5','noteBorderColor':'#0098D4','noteTextColor':'#0019A8','sequenceNumberColor':'#FFFFFF'}}}%%
 sequenceDiagram
   autonumber
   participant P as parent run
@@ -171,6 +176,7 @@ sequenceDiagram
 ## A workflow fan-out
 
 ```mermaid
+%%{init: {'theme':'base','fontFamily':'Gill Sans, Gill Sans MT, Johnston100, P22 Underground, Calibri, Trebuchet MS, sans-serif','themeVariables':{'fontFamily':'Gill Sans, Gill Sans MT, Johnston100, P22 Underground, Calibri, Trebuchet MS, sans-serif','background':'#FBFAF5','primaryColor':'#FFFFFF','primaryTextColor':'#0019A8','primaryBorderColor':'#000000','lineColor':'#0098D4','nodeBorder':'#000000','mainBkg':'#FFFFFF','secondaryColor':'#C9E6F5','tertiaryColor':'#FBFAF5','clusterBkg':'#F1F1EC','clusterBorder':'#A0A5A9','edgeLabelBackground':'#FBFAF5','actorBkg':'#FFFFFF','actorBorder':'#000000','actorTextColor':'#0019A8','actorLineColor':'#A0A5A9','signalColor':'#0098D4','signalTextColor':'#0098D4','loopTextColor':'#0098D4','labelBoxBkgColor':'#C9E6F5','labelBoxBorderColor':'#0098D4','labelTextColor':'#0019A8','noteBkgColor':'#C9E6F5','noteBorderColor':'#0098D4','noteTextColor':'#0019A8','sequenceNumberColor':'#FFFFFF'}}}%%
 flowchart LR
   subgraph def["definition"]
     direction LR
@@ -184,6 +190,7 @@ flowchart LR
 ```
 
 ```mermaid
+%%{init: {'theme':'base','fontFamily':'Gill Sans, Gill Sans MT, Johnston100, P22 Underground, Calibri, Trebuchet MS, sans-serif','themeVariables':{'fontFamily':'Gill Sans, Gill Sans MT, Johnston100, P22 Underground, Calibri, Trebuchet MS, sans-serif','background':'#FBFAF5','primaryColor':'#FFFFFF','primaryTextColor':'#0019A8','primaryBorderColor':'#000000','lineColor':'#0098D4','nodeBorder':'#000000','mainBkg':'#FFFFFF','secondaryColor':'#C9E6F5','tertiaryColor':'#FBFAF5','clusterBkg':'#F1F1EC','clusterBorder':'#A0A5A9','edgeLabelBackground':'#FBFAF5','actorBkg':'#FFFFFF','actorBorder':'#000000','actorTextColor':'#0019A8','actorLineColor':'#A0A5A9','signalColor':'#0098D4','signalTextColor':'#0098D4','loopTextColor':'#0098D4','labelBoxBkgColor':'#C9E6F5','labelBoxBorderColor':'#0098D4','labelTextColor':'#0019A8','noteBkgColor':'#C9E6F5','noteBorderColor':'#0098D4','noteTextColor':'#0019A8','sequenceNumberColor':'#FFFFFF'}}}%%
 flowchart TD
   F1["frame node:each → map {items: [a, b, c]}"]
   F2a["frame node:each[0]/shout"]
@@ -204,6 +211,7 @@ from the rows and lands on the same next boxes.
 With the `fallback` plugin opted into (`docs/plugins.md`).
 
 ```mermaid
+%%{init: {'theme':'base','fontFamily':'Gill Sans, Gill Sans MT, Johnston100, P22 Underground, Calibri, Trebuchet MS, sans-serif','themeVariables':{'fontFamily':'Gill Sans, Gill Sans MT, Johnston100, P22 Underground, Calibri, Trebuchet MS, sans-serif','background':'#FBFAF5','primaryColor':'#FFFFFF','primaryTextColor':'#0019A8','primaryBorderColor':'#000000','lineColor':'#0098D4','nodeBorder':'#000000','mainBkg':'#FFFFFF','secondaryColor':'#C9E6F5','tertiaryColor':'#FBFAF5','clusterBkg':'#F1F1EC','clusterBorder':'#A0A5A9','edgeLabelBackground':'#FBFAF5','actorBkg':'#FFFFFF','actorBorder':'#000000','actorTextColor':'#0019A8','actorLineColor':'#A0A5A9','signalColor':'#0098D4','signalTextColor':'#0098D4','loopTextColor':'#0098D4','labelBoxBkgColor':'#C9E6F5','labelBoxBorderColor':'#0098D4','labelTextColor':'#0019A8','noteBkgColor':'#C9E6F5','noteBorderColor':'#0098D4','noteTextColor':'#0019A8','sequenceNumberColor':'#FFFFFF'}}}%%
 sequenceDiagram
   participant H as harness
   participant DB as store
@@ -229,6 +237,7 @@ sequenceDiagram
 ## Where metering plugs in
 
 ```mermaid
+%%{init: {'theme':'base','fontFamily':'Gill Sans, Gill Sans MT, Johnston100, P22 Underground, Calibri, Trebuchet MS, sans-serif','themeVariables':{'fontFamily':'Gill Sans, Gill Sans MT, Johnston100, P22 Underground, Calibri, Trebuchet MS, sans-serif','background':'#FBFAF5','primaryColor':'#FFFFFF','primaryTextColor':'#0019A8','primaryBorderColor':'#000000','lineColor':'#0098D4','nodeBorder':'#000000','mainBkg':'#FFFFFF','secondaryColor':'#C9E6F5','tertiaryColor':'#FBFAF5','clusterBkg':'#F1F1EC','clusterBorder':'#A0A5A9','edgeLabelBackground':'#FBFAF5','actorBkg':'#FFFFFF','actorBorder':'#000000','actorTextColor':'#0019A8','actorLineColor':'#A0A5A9','signalColor':'#0098D4','signalTextColor':'#0098D4','loopTextColor':'#0098D4','labelBoxBkgColor':'#C9E6F5','labelBoxBorderColor':'#0098D4','labelTextColor':'#0019A8','noteBkgColor':'#C9E6F5','noteBorderColor':'#0098D4','noteTextColor':'#0019A8','sequenceNumberColor':'#FFFFFF'}}}%%
 flowchart TD
   K["executeStep: openFrame"] --> Q{"anyone parked<br/>on these keys?"}
   Q -- yes --> W
