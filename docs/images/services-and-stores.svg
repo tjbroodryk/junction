@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 1010" role="img" aria-labelledby="t d">
+<title id="t">Map: Junction beside an application service, and their stores</title>
+<desc id="d">The Junction API holds runs, frames, interrupts and event streams, and talks to Junction Postgres and the model providers. The application service runs three parts. The App API serves the browser frontend over REST and a websocket, and starts runs, sends messages and resolves approvals on Junction. The run follower reads each active run's events from Junction, writes them to the app database and pushes deltas to the frontend. Tool workers take tool calls from Junction by lease or push, call your systems and third-party APIs, and post results back to Junction. All three read and write the app database.</desc>
+<defs>
+<marker id="ak" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="18" refX="0" refY="9" orient="auto"><path d="M0 0L14 9L0 18z" fill="#003688"/></marker>
+<marker id="ar" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="18" refX="0" refY="9" orient="auto"><path d="M0 0L14 9L0 18z" fill="#E32017"/></marker>
+<marker id="ag" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="18" refX="0" refY="9" orient="auto"><path d="M0 0L14 9L0 18z" fill="#00782A"/></marker>
+</defs>
+<style>
+text{font-family:'Gill Sans','Gill Sans MT','Johnston100','P22 Underground',Calibri,'Trebuchet MS',sans-serif;fill:#0019A8}
+.m{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace;font-size:.86em}
+.h{font-size:28px;font-weight:700}
+.c{font-size:12px;font-weight:700;letter-spacing:2px}
+.kn{font-size:14px;font-weight:700}
+.kd{font-size:12.5px}
+.sn{font-size:16px;font-weight:700}
+.sd{font-size:13px}
+.wt{fill:#fff}
+.end{text-anchor:end}
+.mid{text-anchor:middle}
+.ln{fill:none;stroke-width:7}
+.k{stroke:#003688;marker-end:url(#ak)}
+.r{stroke:#E32017;marker-end:url(#ar)}
+.g{stroke:#00782A;marker-end:url(#ag)}
+.d{stroke-dasharray:10 6}
+.e{fill:#fff;stroke:#000;stroke-width:4}
+.store{fill:#C9E6F5}
+.zone{fill:#A0A5A9;opacity:.22}
+.jn{fill:#0019A8}
+</style>
+<rect width="1280" height="1010" rx="18" fill="#FBFAF5"/>
+
+<text class="c" x="32" y="30">MAP</text>
+<text class="h" x="32" y="60">Services and stores</text>
+
+<!-- zones -->
+<rect class="jn" x="400" y="110" width="600" height="120" rx="24"/>
+<text class="wt" x="430" y="164" font-size="24" font-weight="700">Junction API</text>
+<text class="wt" x="430" y="192" font-size="14">runs · frames · interrupts · event streams</text>
+
+<rect class="store" x="1070" y="92" width="178" height="76" rx="14"/>
+<text class="sn" x="1084" y="118" font-size="15">Junction Postgres</text>
+<text class="sd" x="1084" y="137">runs · frames ·</text>
+<text class="sd" x="1084" y="153">interrupts · transcripts</text>
+
+<rect class="zone" x="400" y="380" width="600" height="200" rx="24"/>
+<text class="c" x="690" y="566">APPLICATION SERVICE</text>
+
+<rect class="store" x="400" y="680" width="600" height="90" rx="24"/>
+<text class="sn" x="430" y="722">App database</text>
+<text class="sd" x="430" y="746">users · chats · message projections · pending approvals · runId → user</text>
+
+<!-- lines -->
+<path class="ln k" d="M460 466V244"/>
+<path class="ln k d" d="M660 230V452"/>
+<path class="ln r" d="M880 230V452"/>
+<path class="ln g" d="M920 466V244"/>
+<path class="ln k" d="M295 480H158"/><path class="ln k" d="M295 480H432"/>
+<path class="ln k" d="M940 480H1056"/>
+<path class="ln k" d="M460 580V508"/><path class="ln k" d="M460 580V666"/>
+<path class="ln k d" d="M660 494V666"/>
+<path class="ln k d" d="M660 596Q660 606 653 613L643 623Q636 630 626 630H170Q160 630 153 623L137 607Q130 600 130 590V508"/>
+<path class="ln k" d="M900 580V508"/><path class="ln k" d="M900 580V666"/>
+<path class="ln k" d="M1035 130H1014"/><path class="ln k" d="M1035 130H1056"/>
+<path class="ln k" d="M1035 200H1014"/><path class="ln k" d="M1035 200H1056"/>
+
+<!-- stations -->
+<circle class="e" cx="130" cy="480" r="14"/>
+<circle class="e" cx="460" cy="480" r="14"/>
+<circle class="e" cx="660" cy="480" r="14"/>
+<rect class="e" x="862" y="466" width="76" height="28" rx="14"/>
+<circle class="e" cx="1084" cy="480" r="14"/>
+<circle class="e" cx="1084" cy="200" r="14"/>
+
+<text class="sn mid" x="130" y="436">Frontend</text>
+<text class="sd mid" x="130" y="453">browser</text>
+<text class="sn" x="482" y="476">App API</text>
+<text class="sd" x="482" y="494">auth, permissions</text>
+<text class="sn" x="682" y="476">Run follower</text>
+<text class="sd" x="682" y="494">one SSE per active run</text>
+<text class="sn end" x="884" y="522">Tool workers</text>
+<text class="sd end" x="884" y="540"><tspan class="m">workers.serve</tspan> on queue app</text>
+<text class="sn" x="1106" y="476">Your systems</text>
+<text class="sd" x="1106" y="494">third-party APIs</text>
+<text class="sn" x="1106" y="205" font-size="15">Model providers</text>
+
+<!-- what each line carries -->
+<text class="kd" x="474" y="300">start runs, messages,</text>
+<text class="kd" x="474" y="316">resolve approvals</text>
+<text class="kd m" x="674" y="300">GET /v1/runs/:id/events</text>
+<text class="kd end" x="866" y="350">tool calls:</text>
+<text class="kd end" x="866" y="366">lease or push</text>
+<text class="kd m" x="934" y="300">POST …/resolve</text>
+<text class="kd mid" x="295" y="464">app REST + websocket</text>
+<text class="kd" x="200" y="654">push deltas</text>
+
+<!-- key -->
+<rect x="32" y="800" width="1216" height="186" rx="12" fill="#fff" stroke="#0019A8" stroke-width="1.5"/>
+<text class="c" x="56" y="826">KEY TO LINES</text>
+<g transform="translate(56,850)"><path class="ln k" d="M0 0H30"/><text class="kn" x="58" y="5">Request</text><text class="kd" x="58" y="23">A service calling another, or reading and writing its store.</text></g>
+<g transform="translate(448,850)"><path class="ln r" d="M0 0H30"/><text class="kn" x="58" y="5">Tool call handed out</text><text class="kd" x="58" y="23">Junction hands an open <tspan class="m">tool_call</tspan> to the app's workers.</text></g>
+<g transform="translate(840,850)"><path class="ln g" d="M0 0H30"/><text class="kn" x="58" y="5">Resolve</text><text class="kd" x="58" y="23">Workers post the tool's result back to Junction.</text></g>
+<g transform="translate(56,902)"><path class="ln k d" d="M0 0H30"/><text class="kn" x="58" y="5">Events</text><text class="kd" x="58" y="23">Run events streamed out to the follower, then</text><text class="kd" x="58" y="39">deltas pushed to the frontend.</text></g>
+<g transform="translate(448,902)"><rect class="jn" x="0" y="-12" width="44" height="24" rx="8"/><text class="kn" x="58" y="5">Junction</text><text class="kd" x="58" y="23">The filled zone. The only part that holds runs.</text></g>
+<g transform="translate(840,902)"><rect class="store" x="0" y="-12" width="44" height="24" rx="8"/><text class="kn" x="58" y="5">Store</text><text class="kd" x="58" y="23">Pale blue zones are databases.</text></g>
+<text class="kd" x="56" y="968">Line colour shows the kind of traffic. The grey zone groups the parts the application service runs. A white ring is one component.</text>
+</svg>

@@ -14,7 +14,7 @@ in front of it: Junction is the only part that holds runs, and the
 application around it keeps its own users, chats and permissions, runs the
 tools, and follows a run's events to project them into its own store.
 
-![Junction beside an application service: the app API starts runs and resolves approvals, a run follower streams events into the app database and pushes deltas to the browser, tool workers take tool calls and post results back](images/services-and-stores.png)
+![Junction beside an application service: the app API starts runs and resolves approvals, a run follower streams events into the app database and pushes deltas to the browser, tool workers take tool calls and post results back](images/services-and-stores.svg)
 
 The diagram below follows one chat message from the caller and back, end
 to end. The app service starts an agent run under its user; Junction hands
@@ -22,7 +22,7 @@ the tool call out and a worker runs it; an approval goes through the app's
 own permission check before it reaches Junction; and when the page
 reloads, the chat is read from the app's database, never from Junction.
 
-![A user message through the app service into Junction, a tool call handed to a worker and resolved, an approval through the app's permission check, and the end event](images/chat-with-app-service.png)
+![A user message through the app service into Junction, a tool call handed to a worker and resolved, an approval through the app's permission check, and the end event](images/chat-with-app-service.svg)
 
 Three things in that picture are worth holding onto:
 
@@ -35,7 +35,7 @@ workflow starts a child workflow under it; each level is a `sub_run`
 interrupt the parent waits on, and a tool call two levels down reaches the
 caller as an interrupt event carrying the root's id.
 
-![A workflow whose llm node starts a child agent, whose tool call starts a sub-workflow, each level waiting on a sub_run interrupt and the caller resolving tool calls from any depth](images/workflow-agent-subworkflow.png)
+![A workflow whose llm node starts a child agent, whose tool call starts a sub-workflow, each level waiting on a sub_run interrupt and the caller resolving tool calls from any depth](images/workflow-agent-subworkflow.svg)
 
 A tool call on a queue goes to a worker by push, over RabbitMQ or a Redis
 stream. The interrupt row is written first, on a lease; the publish happens
@@ -43,7 +43,7 @@ after commit, so a message that never arrives is resent by the sweeper
 when the lease lapses, a worker that dies holding a call has it redelivered
 to another, and the first result wins whichever path brought it.
 
-![A tool call opened on a lease, published to RabbitMQ or Redis after commit, taken by a worker that renews the lease while it runs and resolves it; redelivery when the worker dies and a resend when the message never arrives](images/push-workers.png)
+![A tool call opened on a lease, published to RabbitMQ or Redis after commit, taken by a worker that renews the lease while it runs and resolves it; redelivery when the worker dies and a resend when the message never arrives](images/push-workers.svg)
 
 `docs/diagrams.md` has more.
 

@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 1344" role="img" aria-labelledby="t d">
+<title id="t">Sequence: nested runs, a workflow, its child agent and a sub-workflow</title>
+<desc id="d">Twenty-two numbered steps across five lanes: the caller's SDK, the Junction API, the workflow ticket-triage, its child agent ticket-triage.classify and the sub-workflow investigate. The workflow's llm node starts a child agent and waits on a sub_run interrupt. The agent's tool call starts a sub-workflow and waits the same way. Tool calls from either depth reach the caller as interrupt events, the caller resolves them, and each finished child resolves its parent's sub_run and wakes it.</desc>
+<defs>
+<marker id="ak" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="18" refX="0" refY="9" orient="auto"><path d="M0 0L14 9L0 18z" fill="#003688"/></marker>
+<marker id="ar" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="18" refX="0" refY="9" orient="auto"><path d="M0 0L14 9L0 18z" fill="#E32017"/></marker>
+<marker id="ag" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="18" refX="0" refY="9" orient="auto"><path d="M0 0L14 9L0 18z" fill="#00782A"/></marker>
+<marker id="aw" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="18" refX="0" refY="9" orient="auto"><path d="M0 0L14 9L0 18z" fill="#6950A1"/></marker>
+<marker id="tk" markerUnits="userSpaceOnUse" markerWidth="6" markerHeight="20" refX="3" refY="10" orient="auto"><rect width="6" height="20" rx="1" fill="#003688"/></marker>
+<marker id="tr" markerUnits="userSpaceOnUse" markerWidth="6" markerHeight="20" refX="3" refY="10" orient="auto"><rect width="6" height="20" rx="1" fill="#E32017"/></marker>
+<marker id="tg" markerUnits="userSpaceOnUse" markerWidth="6" markerHeight="20" refX="3" refY="10" orient="auto"><rect width="6" height="20" rx="1" fill="#00782A"/></marker>
+<marker id="tw" markerUnits="userSpaceOnUse" markerWidth="6" markerHeight="20" refX="3" refY="10" orient="auto"><rect width="6" height="20" rx="1" fill="#6950A1"/></marker>
+</defs>
+<style>
+text{font-family:'Gill Sans','Gill Sans MT','Johnston100','P22 Underground',Calibri,'Trebuchet MS',sans-serif;fill:#0019A8}
+.m{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace;font-size:.86em}
+.h{font-size:28px;font-weight:700}
+.c{font-size:12px;font-weight:700;letter-spacing:2px}
+.kn{font-size:14px;font-weight:700}
+.kd{font-size:12.5px}
+.l{font-size:15px}
+.i{font-style:italic}
+.n{font-size:12px;font-weight:700;text-anchor:middle}
+.p{font-size:13px;font-weight:700;text-anchor:middle}
+.s{fill:#fff;stroke-width:3.5}
+.ln{fill:none;stroke-width:6}
+.k{stroke:#003688}.r{stroke:#E32017}.g{stroke:#00782A}.w{stroke:#6950A1}
+.ln.k{marker-start:url(#tk);marker-end:url(#ak)}
+.ln.r{marker-start:url(#tr);marker-end:url(#ar)}
+.ln.g{marker-start:url(#tg);marker-end:url(#ag)}
+.ln.w{marker-start:url(#tw);marker-end:url(#aw)}
+.d{stroke-dasharray:9 5}
+.lane{stroke:#A0A5A9;stroke-width:3;fill:none}
+.e{fill:#fff;stroke:#000;stroke-width:3}
+.z{fill:#C9E6F5;opacity:.6}
+.y{fill:#FFD300;opacity:.55}
+</style>
+<rect width="1100" height="1344" rx="18" fill="#FBFAF5"/>
+
+<text class="c" x="32" y="30">SEQUENCE</text>
+<text class="h" x="32" y="60">Nested runs</text>
+
+<!-- key -->
+<rect x="32" y="78" width="1036" height="200" rx="12" fill="#fff" stroke="#0019A8" stroke-width="1.5"/>
+<text class="c" x="56" y="104">KEY TO LINES</text>
+<g transform="translate(56,128)"><path class="ln r" d="M3 0H30"/><text class="kn" x="58" y="5">Opens an interrupt</text><text class="kd" x="58" y="23">The run stops and waits: <tspan class="m">tool_call</tspan>, approval,</text><text class="kd" x="58" y="39"><tspan class="m">sub_run</tspan>, <tspan class="m">human_input</tspan>, timer or resource.</text></g>
+<g transform="translate(400,128)"><path class="ln g" d="M3 0H30"/><text class="kn" x="58" y="5">Resolves an interrupt</text><text class="kd" x="58" y="23">The answer the run was waiting on</text><text class="kd" x="58" y="39">comes back.</text></g>
+<g transform="translate(744,128)"><path class="ln w" d="M3 0H30"/><text class="kn" x="58" y="5">Wakes a run</text><text class="kd" x="58" y="23">The run is due again, so the next advance</text><text class="kd" x="58" y="39">picks it up.</text></g>
+<g transform="translate(56,192)"><path class="ln k" d="M3 0H30"/><text class="kn" x="58" y="5">Call</text><text class="kd" x="58" y="23">An ordinary request or step.</text></g>
+<g transform="translate(400,192)"><path class="ln k d" d="M3 0H30"/><text class="kn" x="58" y="5">Reply or event</text><text class="kd" x="58" y="23">A response, or events streamed back.</text><text class="kd" x="58" y="39">Dashed, in the colour of what it carries.</text></g>
+<g transform="translate(744,192)"><rect class="z" x="0" y="-12" width="44" height="24" rx="8"/><text class="kn" x="58" y="5">Zone</text><text class="kd" x="58" y="23">Steps inside a loop, alt, par, opt or child</text><text class="kd" x="58" y="39">run share a tinted zone.</text></g>
+<text class="kd" x="56" y="252">Line colour shows what a message does, not which service sends it. Services are the grey lanes, named at the top.</text>
+<text class="kd" x="56" y="268">Step numbers take their line's colour. A ring on a lane is a step that service does on its own. Yellow marks a note and the lanes it covers.</text>
+
+<!-- everything under the key sits 14 lower to clear the three-line lane name -->
+<g transform="translate(0,14)">
+<!-- zone: child run -->
+<rect class="z" x="16" y="548" width="1068" height="616" rx="16"/>
+
+<!-- lanes -->
+<path class="lane" d="M640 338V1304M740 338V1304M840 338V1304M940 338V1304M1040 338V1304"/>
+<g class="e"><circle cx="640" cy="338" r="7"/><circle cx="740" cy="338" r="7"/><circle cx="840" cy="338" r="7"/><circle cx="940" cy="338" r="7"/><circle cx="1040" cy="338" r="7"/><circle cx="640" cy="1304" r="7"/><circle cx="740" cy="1304" r="7"/><circle cx="840" cy="1304" r="7"/><circle cx="940" cy="1304" r="7"/><circle cx="1040" cy="1304" r="7"/></g>
+<text class="p" x="640" y="304">Caller</text><text class="p" x="640" y="320">(SDK)</text>
+<text class="p" x="740" y="304">Junction</text><text class="p" x="740" y="320">API</text>
+<text class="p" x="840" y="304">Workflow</text><text class="p" x="840" y="320">ticket-triage</text>
+<text class="p" x="940" y="288">Child agent</text><text class="p" x="940" y="304">ticket-triage.</text><text class="p" x="940" y="320">classify</text>
+<text class="p" x="1040" y="304">Sub-workflow</text><text class="p" x="1040" y="320">investigate</text>
+
+<!-- steps -->
+<g transform="translate(0,372)"><path class="ln k" d="M640 0H726"/><circle class="s k" cx="48" r="12"/><text class="n" x="48" y="4">1</text><text class="l" x="72" y="5"><tspan class="m">POST /v1/runs</tspan> (workflow with llm node classify)</text></g>
+<g transform="translate(0,410)"><path class="ln k" d="M640 0H726"/><circle class="s k" cx="48" r="12"/><text class="n" x="48" y="4">2</text><text class="l" x="72" y="5"><tspan class="m">GET /v1/runs/:root/events</tspan> (whole tree)</text></g>
+<g transform="translate(0,448)"><path class="ln w" d="M740 0H826"/><circle class="s w" cx="48" r="12"/><text class="n" x="48" y="4">3</text><text class="l" x="72" y="5">wake</text></g>
+<g transform="translate(0,486)"><path class="ln k" d="M840 0H926"/><circle class="s k" cx="48" r="12"/><text class="n" x="48" y="4">4</text><text class="l" x="72" y="5">llm node starts child agent run</text></g>
+<g transform="translate(0,524)"><circle class="s r" cx="840" r="8"/><circle class="s r" cx="48" r="12"/><text class="n" x="48" y="4">5</text><text class="l" x="72" y="5">open <tspan class="m">sub_run</tspan> interrupt, status waiting</text></g>
+
+<text class="c" x="36" y="574">CHILD RUN</text><text class="l i" x="138" y="575">the child agent runs its own loop</text>
+<g transform="translate(0,606)"><rect class="y" x="896" y="-8" width="88" height="16" rx="8"/><rect class="y" x="34" y="-11" width="54" height="22" rx="6"/><text class="c" x="40" y="4">NOTE</text><text class="l" x="98" y="5">the child runs its own loop, metered like 1a</text></g>
+<g transform="translate(0,644)"><path class="ln r" d="M940 0H754"/><circle class="s r" cx="48" r="12"/><text class="n" x="48" y="4">6</text><text class="l" x="72" y="5">model calls <tspan class="m">search_docs</tspan>, opens <tspan class="m">tool_call</tspan></text></g>
+<g transform="translate(0,682)"><path class="ln r d" d="M740 0H654"/><circle class="s r" cx="48" r="12"/><text class="n" x="48" y="4">7</text><text class="l" x="72" y="5">interrupt event (runId is the child, rootRunId is the workflow)</text></g>
+<g transform="translate(0,720)"><path class="ln g" d="M640 0H726"/><circle class="s g" cx="48" r="12"/><text class="n" x="48" y="4">8</text><text class="l" x="72" y="5">resolve <tspan class="m">tool_call</tspan></text></g>
+<g transform="translate(0,758)"><path class="ln w" d="M740 0H926"/><circle class="s w" cx="48" r="12"/><text class="n" x="48" y="4">9</text><text class="l" x="72" y="5">wake</text></g>
+<g transform="translate(0,796)"><path class="ln k" d="M940 0H754"/><circle class="s k" cx="48" r="12"/><text class="n" x="48" y="4">10</text><text class="l" x="72" y="5">model calls investigate (a workflow tool), starts child workflow</text></g>
+<g transform="translate(0,834)"><circle class="s r" cx="940" r="8"/><circle class="s r" cx="48" r="12"/><text class="n" x="48" y="4">11</text><text class="l" x="72" y="5">open <tspan class="m">sub_run</tspan>, status waiting</text></g>
+<g transform="translate(0,872)"><path class="ln w" d="M740 0H1026"/><circle class="s w" cx="48" r="12"/><text class="n" x="48" y="4">12</text><text class="l" x="72" y="5">wake</text></g>
+<g transform="translate(0,910)"><path class="ln r" d="M1040 0H754"/><circle class="s r" cx="48" r="12"/><text class="n" x="48" y="4">13</text><text class="l" x="72" y="5">tool node opens <tspan class="m">tool_call run_query</tspan></text></g>
+<g transform="translate(0,948)"><path class="ln r d" d="M740 0H654"/><circle class="s r" cx="48" r="12"/><text class="n" x="48" y="4">14</text><text class="l" x="72" y="5">interrupt event (two levels down)</text></g>
+<g transform="translate(0,986)"><path class="ln g" d="M640 0H726"/><circle class="s g" cx="48" r="12"/><text class="n" x="48" y="4">15</text><text class="l" x="72" y="5">resolve <tspan class="m">tool_call</tspan></text></g>
+<g transform="translate(0,1024)"><path class="ln w" d="M740 0H1026"/><circle class="s w" cx="48" r="12"/><text class="n" x="48" y="4">16</text><text class="l" x="72" y="5">wake</text></g>
+<g transform="translate(0,1062)"><path class="ln g" d="M1040 0H954"/><circle class="s g" cx="48" r="12"/><text class="n" x="48" y="4">17</text><text class="l" x="72" y="5">finalize resolves <tspan class="m">sub_run</tspan>, wakes the agent</text></g>
+<g transform="translate(0,1100)"><circle class="s k" cx="940" r="8"/><circle class="s k" cx="48" r="12"/><text class="n" x="48" y="4">18</text><text class="l" x="72" y="5">next turn reads the sub-workflow's output as the tool result</text></g>
+<g transform="translate(0,1138)"><path class="ln g" d="M940 0H854"/><circle class="s g" cx="48" r="12"/><text class="n" x="48" y="4">19</text><text class="l" x="72" y="5">finalize resolves <tspan class="m">sub_run</tspan>, wakes the workflow</text></g>
+
+<g transform="translate(0,1194)"><circle class="s k" cx="840" r="8"/><circle class="s k" cx="48" r="12"/><text class="n" x="48" y="4">20</text><text class="l" x="72" y="5">next nodes read <tspan class="m">classify.output</tspan></text></g>
+<g transform="translate(0,1232)"><path class="ln k" d="M840 0H754"/><circle class="s k" cx="48" r="12"/><text class="n" x="48" y="4">21</text><text class="l" x="72" y="5">finalize</text></g>
+<g transform="translate(0,1270)"><path class="ln k d" d="M740 0H654"/><circle class="s k" cx="48" r="12"/><text class="n" x="48" y="4">22</text><text class="l" x="72" y="5">end event</text></g>
+</g>
+</svg>

@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 1446" role="img" aria-labelledby="t d">
+<title id="t">Sequence: a tool call pushed to workers over RabbitMQ or Redis</title>
+<desc id="d">Seventeen numbered steps across five lanes: the Junction harness, the tool sender in the API pod, the broker, and the app's workers A and B. The harness opens a tool_call on a lease, the sender publishes it after commit to RabbitMQ or a Redis stream, worker A runs the handler, renews the lease and resolves the interrupt. If worker A dies holding the call, the broker redelivers it to worker B. If the message never reaches a worker, the lease lapses and the sweeper sends it again. The first result wins.</desc>
+<defs>
+<marker id="ak" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="18" refX="0" refY="9" orient="auto"><path d="M0 0L14 9L0 18z" fill="#003688"/></marker>
+<marker id="ar" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="18" refX="0" refY="9" orient="auto"><path d="M0 0L14 9L0 18z" fill="#E32017"/></marker>
+<marker id="ag" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="18" refX="0" refY="9" orient="auto"><path d="M0 0L14 9L0 18z" fill="#00782A"/></marker>
+<marker id="aw" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="18" refX="0" refY="9" orient="auto"><path d="M0 0L14 9L0 18z" fill="#6950A1"/></marker>
+<marker id="tk" markerUnits="userSpaceOnUse" markerWidth="6" markerHeight="20" refX="3" refY="10" orient="auto"><rect width="6" height="20" rx="1" fill="#003688"/></marker>
+<marker id="tr" markerUnits="userSpaceOnUse" markerWidth="6" markerHeight="20" refX="3" refY="10" orient="auto"><rect width="6" height="20" rx="1" fill="#E32017"/></marker>
+<marker id="tg" markerUnits="userSpaceOnUse" markerWidth="6" markerHeight="20" refX="3" refY="10" orient="auto"><rect width="6" height="20" rx="1" fill="#00782A"/></marker>
+<marker id="tw" markerUnits="userSpaceOnUse" markerWidth="6" markerHeight="20" refX="3" refY="10" orient="auto"><rect width="6" height="20" rx="1" fill="#6950A1"/></marker>
+</defs>
+<style>
+text{font-family:'Gill Sans','Gill Sans MT','Johnston100','P22 Underground',Calibri,'Trebuchet MS',sans-serif;fill:#0019A8}
+.m{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace;font-size:.86em}
+.h{font-size:28px;font-weight:700}
+.c{font-size:12px;font-weight:700;letter-spacing:2px}
+.kn{font-size:14px;font-weight:700}
+.kd{font-size:12.5px}
+.l{font-size:15px}
+.i{font-style:italic}
+.n{font-size:12px;font-weight:700;text-anchor:middle}
+.p{font-size:13px;font-weight:700;text-anchor:middle}
+.s{fill:#fff;stroke-width:3.5}
+.ln{fill:none;stroke-width:6}
+.k{stroke:#003688}.r{stroke:#E32017}.g{stroke:#00782A}.w{stroke:#6950A1}
+.ln.k{marker-start:url(#tk);marker-end:url(#ak)}
+.ln.r{marker-start:url(#tr);marker-end:url(#ar)}
+.ln.g{marker-start:url(#tg);marker-end:url(#ag)}
+.ln.w{marker-start:url(#tw);marker-end:url(#aw)}
+.d{stroke-dasharray:9 5}
+.lane{stroke:#A0A5A9;stroke-width:3;fill:none}
+.e{fill:#fff;stroke:#000;stroke-width:3}
+.z{fill:#C9E6F5;opacity:.6}
+.y{fill:#FFD300;opacity:.55}
+.dv{stroke:#0019A8;stroke-width:1.5;stroke-dasharray:6 5}
+</style>
+<rect width="1100" height="1446" rx="18" fill="#FBFAF5"/>
+
+<text class="c" x="32" y="30">SEQUENCE</text>
+<text class="h" x="32" y="60">Push workers</text>
+
+<!-- key -->
+<rect x="32" y="78" width="1036" height="200" rx="12" fill="#fff" stroke="#0019A8" stroke-width="1.5"/>
+<text class="c" x="56" y="104">KEY TO LINES</text>
+<g transform="translate(56,128)"><path class="ln r" d="M3 0H30"/><text class="kn" x="58" y="5">Opens an interrupt</text><text class="kd" x="58" y="23">The run stops and waits: <tspan class="m">tool_call</tspan>, approval,</text><text class="kd" x="58" y="39"><tspan class="m">sub_run</tspan>, <tspan class="m">human_input</tspan>, timer or resource.</text></g>
+<g transform="translate(400,128)"><path class="ln g" d="M3 0H30"/><text class="kn" x="58" y="5">Resolves an interrupt</text><text class="kd" x="58" y="23">The answer the run was waiting on</text><text class="kd" x="58" y="39">comes back.</text></g>
+<g transform="translate(744,128)"><path class="ln w" d="M3 0H30"/><text class="kn" x="58" y="5">Wakes a run</text><text class="kd" x="58" y="23">The run is due again, so the next advance</text><text class="kd" x="58" y="39">picks it up.</text></g>
+<g transform="translate(56,192)"><path class="ln k" d="M3 0H30"/><text class="kn" x="58" y="5">Call</text><text class="kd" x="58" y="23">An ordinary request or step.</text></g>
+<g transform="translate(400,192)"><path class="ln k d" d="M3 0H30"/><text class="kn" x="58" y="5">Reply or event</text><text class="kd" x="58" y="23">A response, or events streamed back.</text><text class="kd" x="58" y="39">Dashed, in the colour of what it carries.</text></g>
+<g transform="translate(744,192)"><rect class="z" x="0" y="-12" width="44" height="24" rx="8"/><text class="kn" x="58" y="5">Zone</text><text class="kd" x="58" y="23">Steps inside a loop, alt, par, opt or child</text><text class="kd" x="58" y="39">run share a tinted zone.</text></g>
+<text class="kd" x="56" y="252">Line colour shows what a message does, not which service sends it. Services are the grey lanes, named at the top.</text>
+<text class="kd" x="56" y="268">Step numbers take their line's colour. A ring on a lane is a step that service does on its own. Yellow marks a note and the lanes it covers.</text>
+
+<!-- zones: the two alt blocks, each split by a dashed rule -->
+<rect class="z" x="16" y="508" width="1068" height="276" rx="16"/>
+<path class="dv" d="M16 664H1084"/>
+<rect class="z" x="16" y="1008" width="1068" height="334" rx="16"/>
+<path class="dv" d="M16 1186H1084"/>
+
+<!-- lanes -->
+<path class="lane" d="M640 338V1420M740 338V1420M840 338V1420M940 338V1420M1040 338V1420"/>
+<g class="e"><circle cx="640" cy="338" r="7"/><circle cx="740" cy="338" r="7"/><circle cx="840" cy="338" r="7"/><circle cx="940" cy="338" r="7"/><circle cx="1040" cy="338" r="7"/><circle cx="640" cy="1420" r="7"/><circle cx="740" cy="1420" r="7"/><circle cx="840" cy="1420" r="7"/><circle cx="940" cy="1420" r="7"/><circle cx="1040" cy="1420" r="7"/></g>
+<text class="p" x="640" y="304">Junction</text><text class="p" x="640" y="320">harness</text>
+<text class="p" x="740" y="304">Tool sender</text><text class="p" x="740" y="320">(API pod)</text>
+<text class="p" x="840" y="320">Broker</text>
+<text class="p" x="940" y="304">Worker A</text><text class="p" x="940" y="320">(app)</text>
+<text class="p" x="1040" y="304">Worker B</text><text class="p" x="1040" y="320">(app)</text>
+
+<!-- steps -->
+<g transform="translate(0,372)"><circle class="s r" cx="640" r="8"/><circle class="s r" cx="48" r="12"/><text class="n" x="48" y="4">1</text><text class="l" x="72" y="5"><tspan class="m">tool.dispatch</tspan> opens <tspan class="m">tool_call</tspan> on queue app, handed out on a</text><text class="l" x="72" y="23">5 min lease, handout 1</text></g>
+<g transform="translate(0,428)"><rect class="y" x="626" y="-8" width="128" height="16" rx="8"/><rect class="y" x="34" y="-11" width="54" height="22" rx="6"/><text class="c" x="40" y="4">NOTE</text><text class="l" x="98" y="5">one write. If the publish below never happens, the lease lapses</text><text class="l" x="98" y="23">and the sweeper sends it again</text></g>
+<g transform="translate(0,484)"><path class="ln k" d="M640 0H726"/><circle class="s k" cx="48" r="12"/><text class="n" x="48" y="4">2</text><text class="l" x="72" y="5">after commit, send once the call's pace time has come</text></g>
+
+<text class="c" x="36" y="534">ALT</text><text class="l i" x="76" y="535">RabbitMQ</text>
+<g transform="translate(0,566)"><path class="ln k" d="M740 0H826"/><circle class="s k" cx="48" r="12"/><text class="n" x="48" y="4">3</text><text class="l" x="72" y="5">publish a persistent message to exchange <tspan class="m">junction.tools</tspan>,</text><text class="l" x="72" y="23">routing key app</text></g>
+<g transform="translate(0,622)"><path class="ln k" d="M840 0H926"/><circle class="s k" cx="48" r="12"/><text class="n" x="48" y="4">4</text><text class="l" x="72" y="5">deliver from queue <tspan class="m">junction.tools.app</tspan>, up to the worker's</text><text class="l" x="72" y="23">prefetch (its concurrency)</text></g>
+<text class="c" x="36" y="690">ELSE</text><text class="l i" x="84" y="691">Redis</text>
+<g transform="translate(0,722)"><path class="ln k" d="M740 0H826"/><circle class="s k" cx="48" r="12"/><text class="n" x="48" y="4">5</text><text class="l" x="72" y="5">XADD to stream <tspan class="m">junction:tools:app</tspan></text></g>
+<g transform="translate(0,760)"><path class="ln k" d="M840 0H926"/><circle class="s k" cx="48" r="12"/><text class="n" x="48" y="4">6</text><text class="l" x="72" y="5">XREADGROUP in group workers, only as many as A has free slots</text></g>
+
+<g transform="translate(0,814)"><circle class="s k" cx="940" r="8"/><circle class="s k" cx="48" r="12"/><text class="n" x="48" y="4">7</text><text class="l" x="72" y="5">run the handler with the app's data and credentials</text></g>
+<g transform="translate(0,852)"><path class="ln k" d="M940 0H654"/><circle class="s k" cx="48" r="12"/><text class="n" x="48" y="4">8</text><text class="l" x="72" y="5"><tspan class="m">POST /v1/tool-calls/:id/renew</tspan> at half the lease, while the</text><text class="l" x="72" y="23">handler runs</text></g>
+<g transform="translate(0,908)"><path class="ln g" d="M940 0H654"/><circle class="s g" cx="48" r="12"/><text class="n" x="48" y="4">9</text><text class="l" x="72" y="5"><tspan class="m">POST /v1/interrupts/:id/resolve</tspan> (output, tenantId, handout 1)</text></g>
+<g transform="translate(0,946)"><circle class="s w" cx="640" r="8"/><circle class="s w" cx="48" r="12"/><text class="n" x="48" y="4">10</text><text class="l" x="72" y="5">the run is due, wake it</text></g>
+<g transform="translate(0,984)"><path class="ln k" d="M940 0H854"/><circle class="s k" cx="48" r="12"/><text class="n" x="48" y="4">11</text><text class="l" x="72" y="5">ack on RabbitMQ, XACK and XDEL on Redis</text></g>
+
+<text class="c" x="36" y="1034">ALT</text><text class="l i" x="76" y="1035">Worker A dies holding the call</text>
+<g transform="translate(0,1066)"><path class="ln k" d="M840 0H1026"/><circle class="s k" cx="48" r="12"/><text class="n" x="48" y="4">12</text><text class="l" x="72" y="5">RabbitMQ redelivers the unacked message when A's connection drops</text></g>
+<g transform="translate(0,1104)"><path class="ln k" d="M840 0H1026"/><circle class="s k" cx="48" r="12"/><text class="n" x="48" y="4">13</text><text class="l" x="72" y="5">Redis: B takes it with XAUTOCLAIM once it goes <tspan class="m">claimIdleMs</tspan></text><text class="l" x="72" y="23">(1 min) unrenewed</text></g>
+<g transform="translate(0,1160)"><path class="ln g" d="M1040 0H654"/><circle class="s g" cx="48" r="12"/><text class="n" x="48" y="4">14</text><text class="l" x="72" y="5"><tspan class="m">POST /v1/interrupts/:id/resolve</tspan> (output, handout 1)</text></g>
+<text class="c" x="36" y="1212">ELSE</text><text class="l i" x="84" y="1213">The message never reaches a worker</text>
+<g transform="translate(0,1244)"><circle class="s k" cx="640" r="8"/><circle class="s k" cx="48" r="12"/><text class="n" x="48" y="4">15</text><text class="l" x="72" y="5">lease lapses unresolved, the sweeper requeues it as handout 2</text></g>
+<g transform="translate(0,1282)"><path class="ln k" d="M640 0H726"/><circle class="s k" cx="48" r="12"/><text class="n" x="48" y="4">16</text><text class="l" x="72" y="5">send again</text></g>
+<g transform="translate(0,1320)"><path class="ln k" d="M740 0H826"/><circle class="s k" cx="48" r="12"/><text class="n" x="48" y="4">17</text><text class="l" x="72" y="5">publish again</text></g>
+
+<g transform="translate(0,1376)"><rect class="y" x="926" y="-8" width="128" height="16" rx="8"/><rect class="y" x="34" y="-11" width="54" height="22" rx="6"/><text class="c" x="40" y="4">NOTE</text><text class="l" x="98" y="5">first result wins. A late one comes back applied false, a repeat</text><text class="l" x="98" y="23">of an applied one replayed true</text></g>
+</svg>

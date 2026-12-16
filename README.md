@@ -1,8 +1,10 @@
 <div align="center">
 
-# Junction
+<h1><img src="docs/images/junction-banner.svg" alt="Junction" width="660"></h1>
 
 **A durable harness for AI agents and workflows, built to self-host.**
+
+*Every step is a stop on the line. A run can wait at any of them and carry on from there.*
 
 [Docs](#documentation) · [Features](docs/features.md) · [SDK](packages/sdk/README.md) · [Architecture](docs/architecture.md) · [Contributing](CONTRIBUTING.md)
 
@@ -218,7 +220,7 @@ the durable execution engines, which give you durability for any code. It
 is the agent-shaped parts of the first on the durability of the second, as
 a service your application drives with data.
 
-![Two overlapping circles: agent SDKs on the left (the model loop, tools, prompts, streaming, for one request in your process), durable execution engines on the right (journaled progress, retries, crash recovery, activities and signals, for any code), and Junction in the overlap: runs as rows, interrupts, approvals, sub-agents in workflows, compaction and failover, rate limiting fair per tenant, self-hosted behind your API](docs/images/where-junction-sits.png)
+![Two overlapping circles: agent SDKs on the left (the model loop, tools, prompts, streaming, for one request in your process), durable execution engines on the right (journaled progress, retries, crash recovery, activities and signals, for any code), and Junction in the overlap: runs as rows, interrupts, approvals, sub-agents in workflows, compaction and failover, rate limiting fair per tenant, self-hosted behind your API](docs/images/where-junction-sits.svg)
 
 <details>
 <summary><b>Junction vs. agent SDKs</b> (Vercel AI SDK, OpenAI Agents SDK, Cloudflare Agents, LangGraph)</summary>

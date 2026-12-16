@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 220" role="img" aria-labelledby="t d">
+<title id="t">Junction</title>
+<desc id="d">Four coloured lines meeting at one interchange, with the word Junction beside it and a line running on under the word.</desc>
+<rect width="880" height="220" rx="18" fill="#FBFAF5"/>
+<g fill="none" stroke-width="10">
+<path stroke="#FFD300" d="M150 0V220"/>
+<path stroke="#003688" d="M70 0V18Q70 30 79 39L221 181Q230 190 230 202V220"/>
+<path stroke="#00782A" d="M0 190H48Q60 190 69 181L221 29Q230 20 230 8V0"/>
+<path stroke="#E32017" d="M0 110H256Q268 110 277 119L303 145Q312 154 324 154H880"/>
+</g>
+<circle cx="150" cy="110" r="24" fill="#fff" stroke="#000" stroke-width="7"/>
+<g fill="#E32017"><rect x="475" y="154" width="10" height="16"/><rect x="615" y="154" width="10" height="16"/><rect x="755" y="154" width="10" height="16"/></g>
+<text x="328" y="122" font-family="'Gill Sans','Gill Sans MT','Johnston100','P22 Underground',Calibri,'Trebuchet MS',sans-serif" font-size="84" font-weight="700" fill="#0019A8">Junction</text>
+</svg>
