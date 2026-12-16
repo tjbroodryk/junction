@@ -85,6 +85,10 @@ PUT /v1/models/gpt-5-eu
 A model that is no longer supported takes its deployments with it: they stop
 resolving.
 
+Any supported model can also be deployed on the `caller` provider, with no
+credential: junction then hands each call to you as a `model_call`
+interrupt and you make it with your own key (`docs/caller-models.md`).
+
 ### Credentials by name
 
 A credential is named, and is the tenant's the request names in

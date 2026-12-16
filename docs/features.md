@@ -50,6 +50,7 @@
 |                          |                                                                                                                                          |
 | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
 | **Model catalog**        | A list of supported models, deployments of them on Azure and Amazon Bedrock, and aliases (`models.md`). |
+| **Caller models**        | A deployment on the `caller` provider: the turn opens a `model_call` interrupt and the caller makes the call with its own key, streaming the answer back (`caller-models.md`). |
 | **Structured output**    | Asked of the model directly, or written by another model through the `structured-output` plugin when the chosen one can't. |
 | **Plugins**              | Opted into per run: `fallback`, `routing`, `structured-output`, `context` and `cache` (`plugins.md`). |
 | **Model call cache**     | The `cache` plugin, scoped by run metadata; a hit replays the turn's stream (`llm-cache.md`). |

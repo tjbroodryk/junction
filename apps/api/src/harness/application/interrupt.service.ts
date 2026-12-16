@@ -6,6 +6,7 @@ import { reportedUsage, type Usage } from '../domain/resources.js';
 import { backoffMs, mayRetry, resolveRetry, retryPolicyProblem } from '../domain/retry.js';
 import { ResourceLedger, heldBy } from './resource-ledger.js';
 import { InterruptKeys, type Interrupt, type NewInterrupt, type OfferedCall } from '../domain/interrupt.js';
+import { modelCallResolutionProblems } from '../domain/model-call.js';
 import type { Run } from '../domain/run.js';
 import type { ChildTool } from '../domain/tools.js';
 import { evaluateExpression } from '@junction/workflow';
@@ -220,6 +221,15 @@ export class InterruptService {
         throw new ConflictingState('A run_group interrupt is resolved when the group settles.');
       case 'resource':
         throw new ConflictingState('A resource interrupt is resolved by the resource becoming available.');
+      case 'model_call': {
+        const problems = modelCallResolutionProblems(resolution);
+        if (problems.length > 0) {
+          throw new InvariantViolation(`A model_call is resolved with a ModelCallResolution. ${problems.join('; ')}`);
+        }
+        // The request is the transcript again: dropped once answered, so the row a plan reads stays small.
+        await this.store.patchInterruptPayload(interrupt.id, { request: null });
+        return this.markResolved(interrupt, resolution, resolvedBy);
+      }
       default:
         return this.markResolved(interrupt, resolution, resolvedBy);
     }

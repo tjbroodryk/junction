@@ -73,6 +73,9 @@ import type { DrainOrder } from '../domain/fair-queue.js';
 import { isTerminalRun } from '../domain/run.js';
 import { MemoryResourceQueueStore } from '../infrastructure/memory/memory-resource-queue-store.js';
 import { AiSdkModelCaller } from '../infrastructure/ai-sdk/ai-sdk-model-caller.js';
+import { CallerModelCaller } from '../application/caller-model-caller.js';
+import { ModelCalls } from '../application/model-calls.js';
+import { RoutedModelCaller } from '../application/routed-model-caller.js';
 import { LocalScheduler } from '../infrastructure/memory/local-scheduler.js';
 import { MemoryHarnessStore } from '../infrastructure/memory/memory-harness-store.js';
 import { MemoryTranscriptStore } from '../infrastructure/memory/memory-transcript-store.js';
@@ -165,9 +168,12 @@ export function memoryWorld(options: MemoryWorldOptions = {}) {
   const watchers = new MemoryRunWatcherRegistry(() => clock.now().getTime());
   const signals = new RunSignals(bus, watchers, published);
   const contexts = new TurnContexts(options.contextFetcher ?? new NoTurnContextFetcher());
-  const llm = new LlmExecutor(model, catalog, transcript, streamLog, signals, cache, usage, health, contexts);
-  const extract = new ExtractExecutor(model, catalog, transcript, streamLog, signals, cache, usage, health, contexts);
-  const route = new RouteExecutor(model, catalog, transcript, usage, contexts);
+  // A model on the caller provider goes to the caller; every other to `model`.
+  const models = new RoutedModelCaller(model, new CallerModelCaller(interrupts, store, streamLog));
+  const modelCalls = new ModelCalls(interrupts, streamLog);
+  const llm = new LlmExecutor(models, catalog, transcript, streamLog, signals, cache, usage, health, contexts);
+  const extract = new ExtractExecutor(models, catalog, transcript, streamLog, signals, cache, usage, health, contexts);
+  const route = new RouteExecutor(models, catalog, transcript, usage, contexts);
   const inbox = new MemoryConversationInbox(transcript, () => clock.now());
   const messages = new ConversationMessages(inbox, store, transcript, runs, scheduler, publisher, uow);
   const deliver = new DeliverExecutor(inbox, transcript, publisher);
@@ -199,7 +205,7 @@ export function memoryWorld(options: MemoryWorldOptions = {}) {
   const drains = new ResourceDrain(store, queue, gate, interrupts, scheduler, clock, bus.podId, options.drainOrder ?? 'fair');
   const toolRetry = new ToolRetryExecutor(interrupts);
   const toolApproved = new ToolApprovedExecutor(interrupts);
-  const compact = new CompactExecutor(model, catalog, transcript, usage, contexts);
+  const compact = new CompactExecutor(models, catalog, transcript, usage, contexts);
   const harness = new Harness(
     store,
     transcript,
@@ -244,6 +250,7 @@ export function memoryWorld(options: MemoryWorldOptions = {}) {
     chats,
     controls,
     interrupts,
+    modelCalls,
     approvals,
     harness,
     sweeper,

@@ -33,6 +33,8 @@ export const PROVIDERS = [
   /** AWS Bedrock: hosts supported models (Claude) in an AWS account. */
   'bedrock',
   'synthetic',
+  /** The caller makes the call: the turn opens a `model_call` interrupt and the caller streams the answer back. */
+  'caller',
 ] as const;
 export type Provider = (typeof PROVIDERS)[number];
 
@@ -860,8 +862,73 @@ export const INTERRUPT_KINDS = [
   'event',
   'run_group',
   'resource',
+  /** A model turn the caller makes itself, for a model deployed on the `caller` provider. */
+  'model_call',
 ] as const;
 export type InterruptKind = (typeof INTERRUPT_KINDS)[number];
+
+/** What a `model_call` asks the caller to send its model: the turn, as junction would have sent it. */
+export interface ModelCallRequest {
+  system?: string;
+  messages: UIMessage[];
+  tools: { name: string; description?: string; inputSchema: Record<string, unknown> }[];
+  settings?: {
+    maxOutputTokens?: number;
+    temperature?: number;
+    topP?: number;
+    providerOptions?: Record<string, Record<string, unknown>>;
+  };
+  /** When set, the model is asked for JSON matching this. */
+  outputSchema?: Record<string, unknown>;
+}
+
+/** A `model_call` interrupt's payload. */
+export interface ModelCallPayload {
+  /** The id the turn asked for: the caller's key to its own model. */
+  modelId: string;
+  /** What the deployment says the provider calls it. */
+  externalModelId: string;
+  /** Null once the call has been answered: a transcript is not kept twice. */
+  request: ModelCallRequest | null;
+}
+
+export interface ModelCallUsage {
+  inputTokens: number;
+  outputTokens: number;
+  reasoningTokens?: number;
+  cacheReadInputTokens?: number;
+  cacheWriteInputTokens?: number;
+}
+
+/**
+ * How a caller resolves a `model_call`, once it has posted the chunks. An
+ * error is retried by junction's own policy when `retryable`, on a new
+ * `model_call`.
+ */
+export type ModelCallResolution =
+  | { outcome: 'success'; finishReason: 'stop' | 'length' | 'content-filter' | 'tool-calls' | 'error' | 'other'; usage: ModelCallUsage; providerModelId?: string }
+  | { outcome: 'error'; errorText: string; retryable?: boolean };
+
+/** How many chunks one `POST /v1/interrupts/{id}/chunks` takes. */
+export const MODEL_CALL_CHUNKS_MAX = 500;
+
+/**
+ * `POST /v1/interrupts/{id}/chunks`: the model's answer to a `model_call` as
+ * it streams, as AI SDK UI message chunks (`toUIMessageStream()`'s). Readers
+ * of the run see them as they land.
+ */
+export interface ModelCallChunksBody {
+  chunks: Record<string, unknown>[];
+  /** The first chunk's place in the stream, from 1. A batch sent again is applied once. Default: after the last. */
+  seq?: number;
+}
+
+export interface ModelCallChunksResult {
+  /** False when the call was no longer open. */
+  applied: boolean;
+  /** The last chunk junction holds. */
+  lastSeq: number;
+}
 
 export const INTERRUPT_STATUSES = ['open', 'resolved', 'cancelled', 'expired'] as const;
 export type InterruptStatus = (typeof INTERRUPT_STATUSES)[number];
@@ -1000,6 +1067,7 @@ export interface ResolveInterruptBody {
    * For `human_input`: `{ value }`, the value free-form; the node's output is `value`.
    * For `event`: `{ payload }`; the node's output is `payload`.
    * For `tool_call`: a `ToolResultInput` minus the id.
+   * For `model_call`: a `ModelCallResolution`.
    */
   resolution: Record<string, unknown>;
   /** Recorded for audit. */

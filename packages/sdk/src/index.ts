@@ -4,6 +4,7 @@ export { contextHandler, signCallbackBody, skill, verifyCallbackRequest, type Co
 export { credentialLookupHandler, type CredentialLookupHandlerOptions } from './credentials.js';
 export { JunctionAgent, toUiMessages, type JunctionAgentCall, type JunctionGenerateResult, type JunctionStreamResult } from './ai-sdk.js';
 export { tools, ToolError, type ToolContext, type ToolHandler, type ToolSpec } from './tools.js';
+export { answerModelCall, type CallerModels, type ModelCallClient } from './model-calls.js';
 export { $ } from './helpers.js';
 export { typesafe } from './typesafe.js';
 export type { Expr, In, Ref, Template } from './expr.js';

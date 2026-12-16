@@ -2,6 +2,7 @@ import type { Provider } from '@junction/shared/v1';
 import { anthropicPack } from './anthropic.pack.js';
 import { azurePack } from './azure.pack.js';
 import { bedrockPack } from './bedrock.pack.js';
+import { callerPack } from './caller.pack.js';
 import { googlePack } from './google.pack.js';
 import { openaiCompatiblePack } from './openai-compatible.pack.js';
 import { openaiPack } from './openai.pack.js';
@@ -27,6 +28,7 @@ export const PACKS: Record<Provider, ProviderPack> = {
   typesafe: typesafePack,
   bedrock: bedrockPack,
   synthetic: syntheticPack,
+  caller: callerPack,
 };
 
 export function packFor(provider: Provider): ProviderPack {

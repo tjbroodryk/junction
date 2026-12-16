@@ -156,6 +156,8 @@ a better fit. If you want an agent inside one request, an agent SDK is.
 **Models, tenants and credentials**
 
 - [A model catalog](docs/models.md) with deployments on Azure and Bedrock
+- [Models you call yourself](docs/caller-models.md): the turn becomes a
+  `model_call` interrupt, and no provider key is kept in Junction
 - Tenants named per request and created on first use, each with its own
   keys, policies, credentials, pauses and usage
 - [Tenant credentials](docs/deployment.md) sealed in a vault under a local
@@ -204,7 +206,7 @@ what it took to get Postgres there.
 | [Tool workers](docs/tool-workers.md) | queues, leases, push transports |
 | [Metering](docs/metering.md) | the limiter, fair queues, the arithmetic |
 | [Plugins](docs/plugins.md) · [Context](docs/context-callback.md) · [Credentials](docs/credential-callback.md) | per-run behaviour and callbacks to your API |
-| [Models](docs/models.md) · [Compaction](docs/compaction.md) · [Model cache](docs/llm-cache.md) | the model side |
+| [Models](docs/models.md) · [Caller models](docs/caller-models.md) · [Compaction](docs/compaction.md) · [Model cache](docs/llm-cache.md) | the model side |
 | [Deployment](docs/deployment.md) · [Operating](docs/operating.md) · [Runtimes](docs/runtimes.md) | config, modes, hosts, sizing |
 | [Database](docs/database.md) · [Partitioning](docs/partitioning.md) | the schema under load, and aging it out |
 | [Environment](docs/environment.md) | every variable the service reads |

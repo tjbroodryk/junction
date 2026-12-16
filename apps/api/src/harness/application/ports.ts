@@ -591,7 +591,16 @@ export interface ModelRequest {
   };
   /** When set, the model is asked for JSON matching this and the text is the JSON. */
   outputSchema?: Record<string, unknown>;
+  /** The step asking: what a call handed to the caller opens its interrupt under. */
+  origin: ModelCallOrigin;
   signal: AbortSignal;
+}
+
+export interface ModelCallOrigin {
+  runId: string;
+  rootRunId: string;
+  frameId: string;
+  frameKey: string;
 }
 
 export interface ModelUsage {
@@ -612,6 +621,8 @@ export interface ModelStream {
     providerModelId: string;
     credentialSource: 'tenant' | 'platform';
   }>;
+  /** How long the stream may say nothing before it counts as gone, when not the usual. */
+  idleTimeoutMs?: number;
 }
 
 export const MODEL_CALLER = Symbol('ModelCaller');

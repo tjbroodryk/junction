@@ -101,6 +101,8 @@ export const InterruptKeys = {
   event: (ref: string) => `event:${ref}`,
   runGroup: (ref: string) => `run_group:${ref}`,
   resource: (ref: string) => `resource:${ref}`,
+  /** `ask` counts a frame's calls from 1: a failed call is followed by another, not reopened. */
+  modelCall: (frameKey: string, ask: number) => `model_call:${frameKey}:${ask}`,
 };
 
 /** The shapes `payload` takes, per kind. Read by the orchestrators and the resolvers. */

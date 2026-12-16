@@ -147,6 +147,7 @@ The kinds a run can wait on, and what resolves each:
 | `timer`       | a point in time                                          | the sweeper or a delayed wake                        |
 | `event`       | an external event matching a pattern                     | `POST /v1/events`                                    |
 | `run_group`   | a group of runs started apart to settle                  | the group being closed and its last run finishing    |
+| `model_call`  | a model's answer, for a model the caller calls           | the caller, after streaming the answer's chunks (`caller-models.md`) |
 
 Everything that looks like a feature is one of these rows:
 
